@@ -1,0 +1,27 @@
+import { KnowledgeGraphEngine } from '../engine/graphEngine';
+import { ACRONYMS } from './acronyms';
+import { CONCEPTS_AI_AND_ENTERPRISE } from './conceptsAiAndEnterprise';
+import { CONCEPTS_ARCHITECT_ACRONYMS } from './conceptsArchitectAcronyms';
+import { CONCEPTS_DATA_DB_MAINFRAME } from './conceptsDataDbMainframe';
+import { CONCEPTS_INFRA_NET_SEC } from './conceptsInfraNetSec';
+import { CONCEPTS_SILICON_SOFTWARE_DEVOPS } from './conceptsSiliconSoftwareDevOps';
+import { DOMAINS, UNIVERSES } from './domains';
+import { RELATIONS } from './relations';
+import { SUBMAPS } from './submaps';
+import { USE_CASES } from './useCases';
+
+export const ALL_CONCEPTS = [
+  ...CONCEPTS_SILICON_SOFTWARE_DEVOPS,
+  ...CONCEPTS_INFRA_NET_SEC,
+  ...CONCEPTS_DATA_DB_MAINFRAME,
+  ...CONCEPTS_AI_AND_ENTERPRISE,
+  ...CONCEPTS_ARCHITECT_ACRONYMS,
+];
+
+export const knowledgeGraph = new KnowledgeGraphEngine(DOMAINS, ALL_CONCEPTS, RELATIONS);
+
+if (knowledgeGraph.integrityErrors.length > 0) {
+  console.warn('[MindAtlas] Relational integrity warnings:', knowledgeGraph.integrityErrors);
+}
+
+export { ACRONYMS, DOMAINS, RELATIONS, SUBMAPS, UNIVERSES, USE_CASES };
