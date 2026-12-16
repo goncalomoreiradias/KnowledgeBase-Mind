@@ -15,6 +15,7 @@ import { RichText } from '../common/RichText';
 
 const CATEGORIES: (AcronymCategory | 'Todas')[] = [
   'Todas',
+  'Serviços Cloud (AWS/GCP/Azure)',
   'Arquitetura & SA',
   'Cloud & Infra',
   'Redes & Protocolos',
@@ -26,6 +27,7 @@ const CATEGORIES: (AcronymCategory | 'Todas')[] = [
 ];
 
 const CATEGORY_COLORS: Record<AcronymCategory, string> = {
+  'Serviços Cloud (AWS/GCP/Azure)': 'bg-sky-50 text-sky-800 border-sky-200',
   'Arquitetura & SA': 'bg-indigo-50 text-indigo-700 border-indigo-200',
   'Cloud & Infra': 'bg-violet-50 text-violet-700 border-violet-200',
   'Redes & Protocolos': 'bg-cyan-50 text-cyan-800 border-cyan-200',
@@ -111,7 +113,7 @@ export const AcronymsHubView: React.FC<AcronymsHubViewProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder='Procura qualquer sigla (ex: "RTO", "CDP", "IaaS", "ODL", "JWT", "DORA", "VPC", "MCP", "CAPEX")...'
+            placeholder='Procura qualquer sigla ou serviço Cloud (ex: "GKE", "AKS", "EKS", "S3", "EC2", "RTO", "CDP", "dbt", "DORA")...'
             className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all"
           />
           {query && (

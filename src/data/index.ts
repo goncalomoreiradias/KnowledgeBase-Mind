@@ -2,6 +2,7 @@ import { KnowledgeGraphEngine } from '../engine/graphEngine';
 import { ACRONYMS } from './acronyms';
 import { CONCEPTS_AI_AND_ENTERPRISE } from './conceptsAiAndEnterprise';
 import { CONCEPTS_ARCHITECT_ACRONYMS } from './conceptsArchitectAcronyms';
+import { CONCEPTS_CLOUD_NATIVE_TOOLS } from './conceptsCloudNativeTools';
 import { CONCEPTS_DATA_DB_MAINFRAME } from './conceptsDataDbMainframe';
 import { CONCEPTS_INFRA_NET_SEC } from './conceptsInfraNetSec';
 import { CONCEPTS_SILICON_SOFTWARE_DEVOPS } from './conceptsSiliconSoftwareDevOps';
@@ -16,6 +17,7 @@ export const ALL_CONCEPTS = [
   ...CONCEPTS_DATA_DB_MAINFRAME,
   ...CONCEPTS_AI_AND_ENTERPRISE,
   ...CONCEPTS_ARCHITECT_ACRONYMS,
+  ...CONCEPTS_CLOUD_NATIVE_TOOLS,
 ];
 
 export const knowledgeGraph = new KnowledgeGraphEngine(DOMAINS, ALL_CONCEPTS, RELATIONS);

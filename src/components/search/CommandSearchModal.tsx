@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Briefcase, GitFork, Search, Tag, X } from 'lucide-react';
-import { knowledgeGraph, USE_CASES } from '../../data';
+import { ArrowRight, BookA, Briefcase, GitFork, Search, Tag, X } from 'lucide-react';
+import { ACRONYMS, knowledgeGraph, USE_CASES } from '../../data';
+import { normalizeText } from '../../engine/graphEngine';
 import type { Concept, UseCase } from '../../types/schema';
 import { ConceptIcon } from '../icons/ConceptIcon';
 
@@ -45,6 +46,14 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
     [query]
   );
 
+  const matchedAcronyms = useMemo(() => {
+    const q = normalizeText(query);
+    if (!q) return [];
+    return ACRONYMS.filter((a) =>
+      normalizeText(`${a.acronym} ${a.fullNameEn} ${a.meaningPt} ${a.explanation}`).includes(q)
+    ).slice(0, 5);
+  }, [query]);
+
   if (!isOpen) return null;
 
   return (
@@ -69,7 +78,7 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
                 onClose();
               }
             }}
-            placeholder='Pesquisar qualquer conceito, tag, vendor ou caso de uso (ex: "Bases de dados", "ODL", "Model Armor")...'
+            placeholder='Pesquisar conceitos, siglas ou serviços Cloud (ex: "GKE", "AKS", "Bases de dados", "ODL", "Model Armor")...'
             className="flex-1 text-sm text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
           />
           <button
@@ -99,6 +108,50 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
               </div>
               <ArrowRight className="w-4 h-4 text-indigo-600" />
             </button>
+          )}
+
+          {/* Matched Acronyms (GKE, AKS, S3, RTO, CDP, etc.) */}
+          {matchedAcronyms.length > 0 && (
+            <div>
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-1.5 flex items-center gap-1">
+                <BookA className="w-3 h-3" /> Siglas & Serviços Cloud ({matchedAcronyms.length})
+              </div>
+              <div className="space-y-1">
+                {matchedAcronyms.map((ac) => {
+                  const linked = ac.conceptId ? knowledgeGraph.getConcept(ac.conceptId) : undefined;
+                  return (
+                    <button
+                      key={ac.acronym}
+                      type="button"
+                      onClick={() => {
+                        if (linked) {
+                          onSelectConceptMindMap(linked);
+                        } else {
+                          onSearchQueryInMindMap(ac.acronym);
+                        }
+                        onClose();
+                      }}
+                      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-sky-50/70 border border-transparent hover:border-sky-200 text-left transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-[11px] font-extrabold px-2 py-1 rounded-lg bg-slate-900 text-white shrink-0">
+                          {ac.acronym}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-slate-900 truncate">
+                            {ac.meaningPt} <span className="font-normal text-slate-400">({ac.fullNameEn})</span>
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate">
+                            {ac.explanation}
+                          </div>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-sky-600 shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {/* Concepts */}
