@@ -1,5 +1,7 @@
 import type { UseCase } from '../types/schema';
 import { CROSS_INDUSTRY_BLUEPRINTS } from './blueprintsCrossIndustry';
+import { EXPANSION_BLUEPRINTS_A } from './blueprintsExpansionA';
+import { EXPANSION_BLUEPRINTS_B } from './blueprintsExpansionB';
 
 const CORE_BLUEPRINTS: UseCase[] = [
   {
@@ -1459,16 +1461,39 @@ const CORE_BLUEPRINTS: UseCase[] = [
 ];
 
 export const USE_CASES: UseCase[] = [
-  ...CORE_BLUEPRINTS.slice(0, 3),
+  // Dados & Modernização (5)
+  CORE_BLUEPRINTS[0], // Mainframe / Legacy → Cloud (CDC → ODL / EDL)
+  CORE_BLUEPRINTS[1], // ODL → EDL (Lakehouse) → ADL + Governação
+  CORE_BLUEPRINTS[3], // Modernização & Persistência Poliglota BDs
+  EXPANSION_BLUEPRINTS_A[0], // Strangler Fig (Modernização Monólitos)
+  EXPANSION_BLUEPRINTS_A[1], // Data Mesh & Data Products Federados
+
+  // Segurança, Cloud & IA (6)
   CROSS_INDUSTRY_BLUEPRINTS[0], // Landing Zone & Zero Trust
-  CROSS_INDUSTRY_BLUEPRINTS[1], // Multi-Region HA & DR
-  CROSS_INDUSTRY_BLUEPRINTS[2], // Real-Time Payments & Anti-Fraud
-  CORE_BLUEPRINTS[3], // DB Modernization
-  CORE_BLUEPRINTS[4], // Mobile iOS vs Android
-  CROSS_INDUSTRY_BLUEPRINTS[3], // High-Scale E-Commerce & SaaS
-  CORE_BLUEPRINTS[5], // Enterprise AI & Agents
-  CORE_BLUEPRINTS[6], // CRM + CDP 360
-  CROSS_INDUSTRY_BLUEPRINTS[4], // Industrial IoT & Edge
+  CORE_BLUEPRINTS[2], // Defesa em Profundidade + Model Armor
+  CORE_BLUEPRINTS[5], // IA Generativa & Agentes (API vs Open-Weight)
+  EXPANSION_BLUEPRINTS_A[2], // CIAM, Passkeys & SCA
+  EXPANSION_BLUEPRINTS_A[3], // Platform Engineering, GitOps & DevSecOps
+  EXPANSION_BLUEPRINTS_A[4], // ML Preditivo & Feature Store
+
+  // Resiliência & Pagamentos (4)
+  CROSS_INDUSTRY_BLUEPRINTS[1], // Multi-Região HA & DR (RTO/RPO = 0)
+  CROSS_INDUSTRY_BLUEPRINTS[2], // Pagamentos em Tempo Real & Anti-Fraude
+  EXPANSION_BLUEPRINTS_A[5], // Open Banking & API Economy
+  EXPANSION_BLUEPRINTS_B[0], // Observabilidade SRE + SIEM/SOC
+
+  // Apps, Mobile & Escala (5)
+  CORE_BLUEPRINTS[4], // App Móvel: iOS vs Android
+  CROSS_INDUSTRY_BLUEPRINTS[3], // Alta Escala E-Commerce & Picos 20x
+  EXPANSION_BLUEPRINTS_B[1], // Notificações Omnicanal & Chat Real-Time
+  EXPANSION_BLUEPRINTS_B[2], // Pesquisa Híbrida (Lexical + Vetores)
+  EXPANSION_BLUEPRINTS_B[3], // SaaS B2B Multi-Tenant (RLS + SSO + Billing)
+
+  // Negócio, CRM/CDP & IoT (4)
+  CORE_BLUEPRINTS[6], // CRM + CDP + Cliente 360º
+  EXPANSION_BLUEPRINTS_B[4], // ERP Clean Core (SAP S/4HANA)
+  EXPANSION_BLUEPRINTS_B[5], // Hiperautomação (BPM + Agentes IA + RPA)
+  CROSS_INDUSTRY_BLUEPRINTS[4], // IoT Industrial, Edge & Telemetria
 ];
 
 export const BLUEPRINTS = USE_CASES;

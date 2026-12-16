@@ -17,11 +17,14 @@ import {
   Lightbulb,
   Plus,
   Scale,
+  Search,
   ShieldCheck,
   Trash2,
+  X,
   XCircle,
 } from 'lucide-react';
 import { knowledgeGraph, USE_CASES } from '../../data';
+import { normalizeText } from '../../engine/graphEngine';
 import { NotesRepository } from '../../engine/notesRepository';
 import type {
   BlueprintSector,
@@ -79,6 +82,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
     NotesRepository.getCustomFolders()
   );
   const [sectorFilter, setSectorFilter] = useState<BlueprintSector | 'Todos'>('Todos');
+  const [bpSearch, setBpSearch] = useState('');
   const [selectedOptionIdx, setSelectedOptionIdx] = useState(0);
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
 
@@ -93,9 +97,16 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
   const [newFolderDesc, setNewFolderDesc] = useState('');
 
   const filteredBlueprints = useMemo(() => {
-    if (sectorFilter === 'Todos') return USE_CASES;
-    return USE_CASES.filter((bp) => bp.sectors.includes(sectorFilter));
-  }, [sectorFilter]);
+    const q = normalizeText(bpSearch);
+    return USE_CASES.filter((bp) => {
+      if (sectorFilter !== 'Todos' && !bp.sectors.includes(sectorFilter)) return false;
+      if (!q) return true;
+      const blob = normalizeText(
+        `${bp.title} ${bp.shortTitle} ${bp.folder} ${bp.summary} ${bp.tags.join(' ')} ${bp.sectors.join(' ')}`
+      );
+      return blob.includes(q);
+    });
+  }, [sectorFilter, bpSearch]);
 
   const activeUseCase: UseCase | undefined = useMemo(
     () => USE_CASES.find((u) => u.id === activeUseCaseId),
@@ -197,6 +208,27 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
             </button>
           </div>
 
+          {/* Instant Search inside Blueprints */}
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={bpSearch}
+              onChange={(e) => setBpSearch(e.target.value)}
+              placeholder='Filtrar blueprints (ex: "SAP", "SaaS", "Passkeys", "ML")...'
+              className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-400 text-xs text-slate-800 placeholder:text-slate-400 outline-none"
+            />
+            {bpSearch && (
+              <button
+                type="button"
+                onClick={() => setBpSearch('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
+
           {/* Sector Filter */}
           <div className="flex items-center gap-1.5">
             <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -207,7 +239,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
             >
               {ALL_SECTORS.map((s) => (
                 <option key={s} value={s}>
-                  {s === 'Todos' ? 'Todos os Setores (12 Blueprints)' : `Setor: ${s}`}
+                  {s === 'Todos' ? `Todos os Setores (${USE_CASES.length} Blueprints)` : `Setor: ${s}`}
                 </option>
               ))}
             </select>
