@@ -181,7 +181,7 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                     Universo Ativo
                   </span>
                   <span className="text-xs font-semibold text-slate-500">
-                    {ALL_CONCEPTS.length} conceitos · {RELATIONS.length} relações clicáveis · {SUBMAPS.length} sub-mapas · {ACRONYMS.length} siglas · {USE_CASES.length} casos de uso
+                    {ALL_CONCEPTS.length} conceitos · {RELATIONS.length} relações clicáveis · {SUBMAPS.length} sub-mapas · {ACRONYMS.length} siglas · {USE_CASES.length} blueprints
                   </span>
                 </div>
 
@@ -234,7 +234,7 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition-colors cursor-pointer"
                   >
                     <Briefcase className="w-3.5 h-3.5" />
-                    Casos de Uso & Soluções ({USE_CASES.length})
+                    Blueprints de Arquitetura ({USE_CASES.length})
                   </button>
                 </div>
               </div>

@@ -1,14 +1,19 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertOctagon,
   AlertTriangle,
   ArrowRight,
+  Award,
   BookOpen,
-  Briefcase,
+  Building2,
   CheckCircle2,
   Clock,
+  Compass,
   FolderOpen,
   FolderPlus,
+  Gauge,
   HelpCircle,
+  Layers,
   Lightbulb,
   Plus,
   Scale,
@@ -19,12 +24,25 @@ import {
 import { knowledgeGraph, USE_CASES } from '../../data';
 import { NotesRepository } from '../../engine/notesRepository';
 import type {
+  BlueprintSector,
   CustomUseCaseFolder,
   UseCase,
   UserIdeaNote,
 } from '../../types/schema';
-import { VendorLogo } from '../icons/VendorLogo';
 import { RichText } from '../common/RichText';
+import { VendorLogo } from '../icons/VendorLogo';
+
+const ALL_SECTORS: (BlueprintSector | 'Todos')[] = [
+  'Todos',
+  'Banca & Finanças',
+  'Retalho & E-Commerce',
+  'SaaS & Tech',
+  'Telecom & Media',
+  'Indústria & IoT',
+  'Saúde & Pharma',
+  'Seguros',
+  'Setor Público',
+];
 
 const LAYER_STYLES: Record<string, string> = {
   Origem: 'bg-slate-100 text-slate-700 border-slate-300',
@@ -60,6 +78,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
   const [customFolders, setCustomFolders] = useState<CustomUseCaseFolder[]>(() =>
     NotesRepository.getCustomFolders()
   );
+  const [sectorFilter, setSectorFilter] = useState<BlueprintSector | 'Todos'>('Todos');
   const [selectedOptionIdx, setSelectedOptionIdx] = useState(0);
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
 
@@ -72,6 +91,11 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
   const [showNewFolderForm, setShowNewFolderForm] = useState(false);
   const [newFolderTitle, setNewFolderTitle] = useState('');
   const [newFolderDesc, setNewFolderDesc] = useState('');
+
+  const filteredBlueprints = useMemo(() => {
+    if (sectorFilter === 'Todos') return USE_CASES;
+    return USE_CASES.filter((bp) => bp.sectors.includes(sectorFilter));
+  }, [sectorFilter]);
 
   const activeUseCase: UseCase | undefined = useMemo(
     () => USE_CASES.find((u) => u.id === activeUseCaseId),
@@ -138,54 +162,72 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
     handleSelectUseCase(created.id);
   };
 
-  // Group built-in use cases by folder
-  const groupedUseCases = useMemo(() => {
+  // Group filtered blueprints by folder
+  const groupedBlueprints = useMemo(() => {
     const map = new Map<string, UseCase[]>();
-    for (const uc of USE_CASES) {
-      if (!map.has(uc.folder)) map.set(uc.folder, []);
-      map.get(uc.folder)!.push(uc);
+    for (const bp of filteredBlueprints) {
+      if (!map.has(bp.folder)) map.set(bp.folder, []);
+      map.get(bp.folder)!.push(bp);
     }
     return Array.from(map.entries());
-  }, []);
+  }, [filteredBlueprints]);
 
   return (
     <div className="flex-1 flex h-full min-h-0 bg-[#F8FAFC] overflow-hidden">
-      {/* Left Sidebar: Folders & Use Cases */}
-      <aside className="w-72 xl:w-80 bg-white border-r border-slate-200 flex flex-col shrink-0">
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4 text-indigo-600" />
-              Casos de Uso & Soluções
-            </h2>
-            <p className="text-[11px] text-slate-500 mt-0.5">
-              Arquiteturas reais com logos de vendors + pasta de ideias
-            </p>
+      {/* Left Sidebar: Blueprints Catalog + Sector Filter + Personal Folders */}
+      <aside className="w-76 xl:w-84 bg-white border-r border-slate-200 flex flex-col shrink-0">
+        <div className="p-4 border-b border-slate-100 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <Layers className="w-4 h-4 text-indigo-600" />
+                Blueprints de Arquitetura ({USE_CASES.length})
+              </h2>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Padrões basilares transversais com provas reais & vendors
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowNewFolderForm((v) => !v)}
+              className="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors cursor-pointer"
+              title="Criar nova pasta pessoal de Blueprint / Ideias"
+            >
+              <FolderPlus className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowNewFolderForm((v) => !v)}
-            className="p-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors cursor-pointer"
-            title="Criar nova pasta de Caso de Uso pessoal"
-          >
-            <FolderPlus className="w-4 h-4" />
-          </button>
+
+          {/* Sector Filter */}
+          <div className="flex items-center gap-1.5">
+            <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <select
+              value={sectorFilter}
+              onChange={(e) => setSectorFilter(e.target.value as BlueprintSector | 'Todos')}
+              className="flex-1 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 outline-none focus:border-indigo-400 cursor-pointer"
+            >
+              {ALL_SECTORS.map((s) => (
+                <option key={s} value={s}>
+                  {s === 'Todos' ? 'Todos os Setores (12 Blueprints)' : `Setor: ${s}`}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        {/* Optional create new custom folder inline form */}
+        {/* Create new custom folder inline form */}
         {showNewFolderForm && (
           <form
             onSubmit={handleCreateCustomFolder}
             className="p-3 bg-indigo-50/70 border-b border-indigo-200 space-y-2"
           >
             <div className="text-[11px] font-bold text-indigo-900">
-              Nova Pasta de Caso de Uso / Ideias
+              Nova Pasta Pessoal de Blueprint / Ideias
             </div>
             <input
               type="text"
               value={newFolderTitle}
               onChange={(e) => setNewFolderTitle(e.target.value)}
-              placeholder="Ex: Open Banking PSD2 na Cloud"
+              placeholder="Ex: Blueprint Open Banking PSD3"
               className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 text-xs outline-none focus:border-indigo-500"
               required
             />
@@ -215,21 +257,21 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
         )}
 
         <div className="flex-1 overflow-y-auto p-3 space-y-4">
-          {groupedUseCases.map(([folderName, list]) => (
+          {groupedBlueprints.map(([folderName, list]) => (
             <div key={folderName}>
               <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-1.5 flex items-center gap-1.5">
                 <FolderOpen className="w-3.5 h-3.5 text-slate-400" />
                 {folderName}
               </div>
               <div className="space-y-1">
-                {list.map((uc) => {
-                  const isActive = uc.id === activeUseCaseId;
-                  const noteCount = notes.filter((n) => n.useCaseId === uc.id).length;
+                {list.map((bp) => {
+                  const isActive = bp.id === activeUseCaseId;
+                  const noteCount = notes.filter((n) => n.useCaseId === bp.id).length;
                   return (
                     <button
-                      key={uc.id}
+                      key={bp.id}
                       type="button"
-                      onClick={() => handleSelectUseCase(uc.id)}
+                      onClick={() => handleSelectUseCase(bp.id)}
                       className={`w-full text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer ${
                         isActive
                           ? 'bg-indigo-50/90 border-indigo-300 shadow-xs'
@@ -242,7 +284,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                             isActive ? 'text-indigo-900' : 'text-slate-800'
                           }`}
                         >
-                          {uc.shortTitle}
+                          {bp.shortTitle}
                         </span>
                         {noteCount > 0 && (
                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">
@@ -250,8 +292,8 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-0.5">
-                        {uc.options.length} opções arquiteturais
+                      <div className="text-[10.5px] text-slate-500 mt-0.5 truncate">
+                        {bp.options.length} {bp.options.length === 1 ? 'opção' : 'opções'} · {bp.sectors.slice(0, 2).join(', ')}
                       </div>
                     </button>
                   );
@@ -265,7 +307,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
             <div>
               <div className="text-[10.5px] font-bold uppercase tracking-wider text-indigo-500 px-2 mb-1.5 flex items-center gap-1.5">
                 <FolderOpen className="w-3.5 h-3.5" />
-                As Minhas Pastas ({customFolders.length})
+                Os Meus Blueprints ({customFolders.length})
               </div>
               <div className="space-y-1">
                 {customFolders.map((cf) => {
@@ -305,35 +347,77 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
       {/* Main Content Stage */}
       <main className="flex-1 overflow-y-auto p-5 sm:p-7 min-w-0">
         <div className="max-w-6xl mx-auto space-y-6">
-          {/* Case 1: Built-in Architectural Use Case */}
+          {/* Case 1: Principal-Grade Built-in Architectural Blueprint */}
           {activeUseCase && activeOption && (
             <>
-              {/* Title & Business Context */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
-                    {activeUseCase.folder}
-                  </span>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    {activeUseCase.options.length} Opções Comparáveis
-                  </span>
+              {/* Title, Sectors, NFRs & Context */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
+                      Blueprint · {activeUseCase.folder}
+                    </span>
+                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      {activeUseCase.options.length}{' '}
+                      {activeUseCase.options.length === 1 ? 'Arquitetura de Referência' : 'Opções Comparáveis'}
+                    </span>
+                  </div>
+                  <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
+                    {activeUseCase.title}
+                  </h1>
+                  <div className="text-sm text-slate-600 mt-2 leading-relaxed">
+                    <RichText text={activeUseCase.summary} />
+                  </div>
                 </div>
-                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
-                  {activeUseCase.title}
-                </h1>
-                <p className="text-sm text-slate-600 mt-2 leading-relaxed">
-                  {activeUseCase.summary}
-                </p>
 
-                <div className="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
-                  <strong className="text-slate-900">Contexto de Negócio & Arquitetura:</strong>{' '}
-                  {activeUseCase.businessContext}
+                {/* Cross-Sector Applicability + Target NFRs */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                    <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-indigo-500" />
+                      Setores onde este Blueprint é Pedra Basilar
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeUseCase.sectors.map((sec) => (
+                        <button
+                          key={sec}
+                          type="button"
+                          onClick={() => setSectorFilter(sec)}
+                          className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 border border-slate-200 transition-colors cursor-pointer"
+                        >
+                          {sec}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl bg-indigo-50/50 border border-indigo-200/70 p-3.5">
+                    <div className="text-[10.5px] font-bold uppercase tracking-wider text-indigo-700 mb-2 flex items-center gap-1.5">
+                      <Gauge className="w-3.5 h-3.5 text-indigo-600" />
+                      NFRs & Metas de Referência (SLA / Latência / Compliance)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeUseCase.targetNfrs.map((nfr, idx) => (
+                        <span
+                          key={idx}
+                          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white text-indigo-900 border border-indigo-200/80"
+                        >
+                          {nfr}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                  <strong className="text-slate-900">Porque este Blueprint existe:</strong>{' '}
+                  <RichText text={activeUseCase.businessContext} />
                 </div>
 
                 {/* Clickable Concept Links */}
-                <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[11px] font-bold text-slate-400 mr-1">
-                    Conceitos-base envolvidos:
+                    Conceitos do MindAtlas envolvidos:
                   </span>
                   {activeUseCase.relatedConceptIds.map((cid) => {
                     const c = knowledgeGraph.getConcept(cid);
@@ -349,6 +433,53 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                       </button>
                     );
                   })}
+                </div>
+              </div>
+
+              {/* Architectural Principles + Verified Real-World Proofs */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                  <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2 mb-3">
+                    <Compass className="w-4 h-4 text-indigo-600" />
+                    Princípios Basilares de Arquitetura
+                  </h3>
+                  <ul className="space-y-2.5">
+                    {activeUseCase.principles.map((pr, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-700 leading-relaxed">
+                        <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[10.5px] flex items-center justify-center shrink-0 mt-0.5">
+                          {idx + 1}
+                        </span>
+                        <RichText text={pr} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="bg-white rounded-2xl border border-emerald-200/80 p-5 shadow-xs">
+                  <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2 mb-3">
+                    <Award className="w-4 h-4 text-emerald-600" />
+                    Provas & Exemplos Reais Verificados na Indústria
+                  </h3>
+                  <div className="space-y-2.5">
+                    {activeUseCase.realWorldProofs.map((proof, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl bg-emerald-50/50 border border-emerald-200/70 p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="text-xs font-extrabold text-emerald-950">
+                            {proof.reference}
+                          </span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200 shrink-0">
+                            {proof.sector}
+                          </span>
+                        </div>
+                        <div className="text-xs text-slate-700 leading-relaxed">
+                          <RichText text={proof.outcome} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -492,7 +623,6 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                           </div>
                         </div>
 
-                        {/* Jump to Underlying Vendor-Agnostic Concepts */}
                         <div className="md:w-64 shrink-0 bg-slate-50 rounded-xl border border-slate-200 p-3">
                           <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1">
                             <BookOpen className="w-3.5 h-3.5" /> Conceitos Relacionados
@@ -529,7 +659,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                         {activeOption.pros.map((p, i) => (
                           <li key={i} className="text-xs text-slate-700 leading-relaxed flex items-start gap-2">
                             <span className="text-emerald-600 font-bold">✓</span>
-                            <span>{p}</span>
+                            <RichText text={p} />
                           </li>
                         ))}
                       </ul>
@@ -544,7 +674,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                         {activeOption.cons.map((c, i) => (
                           <li key={i} className="text-xs text-slate-700 leading-relaxed flex items-start gap-2">
                             <span className="text-rose-500 font-bold">!</span>
-                            <span>{c}</span>
+                            <RichText text={c} />
                           </li>
                         ))}
                       </ul>
@@ -552,12 +682,28 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                   </div>
                 </div>
 
-                {/* Side-by-Side Comparison Matrix across all options */}
+                {/* Anti-Patterns Warning Box */}
+                <div className="rounded-2xl bg-rose-50/50 border border-rose-200/90 p-5">
+                  <h3 className="text-sm font-extrabold text-rose-950 flex items-center gap-2 mb-2.5">
+                    <AlertOctagon className="w-4 h-4 text-rose-600" />
+                    Anti-Padrões a Evitar em Produção (Erros Clássicos)
+                  </h3>
+                  <ul className="space-y-2">
+                    {activeUseCase.antiPatterns.map((ap, i) => (
+                      <li key={i} className="text-xs text-rose-950/90 leading-relaxed flex items-start gap-2">
+                        <span className="text-rose-600 font-extrabold shrink-0">✕</span>
+                        <RichText text={ap} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Side-by-Side Comparison Matrix */}
                 {activeUseCase.options.length > 1 && (
                   <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
                     <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2 mb-3">
                       <Scale className="w-4 h-4 text-indigo-600" />
-                      Matriz Comparativa Rápida
+                      Matriz Comparativa das Opções deste Blueprint
                     </h3>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
@@ -608,7 +754,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
           {activeCustomFolder && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
               <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
-                Pasta Pessoal de Caso de Uso
+                Pasta Pessoal de Blueprint
               </span>
               <h1 className="text-2xl font-extrabold text-slate-900 mt-2">
                 {activeCustomFolder.title}
@@ -619,7 +765,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
             </div>
           )}
 
-          {/* Dedicated Ideas, Doubts & Decisions Folder (Per Use Case!) */}
+          {/* Dedicated Ideas, Doubts & Decisions Folder (Per Blueprint!) */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
@@ -628,7 +774,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                   Pasta de Ideias, Dúvidas & Decisões ({activeNotes.length})
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Guarda perguntas para equipas técnicas, ideias de solução e riscos especificamente organizados neste Caso de Uso.
+                  Guarda perguntas para equipas técnicas, ADRs rápidos e riscos associados especificamente a este Blueprint.
                 </p>
               </div>
               <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">
@@ -636,7 +782,6 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
               </span>
             </div>
 
-            {/* Add Note Form */}
             <form
               onSubmit={handleAddNote}
               className="rounded-xl bg-slate-50 border border-slate-200 p-4 mb-4 space-y-3"
@@ -646,7 +791,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                   type="text"
                   value={noteTitle}
                   onChange={(e) => setNoteTitle(e.target.value)}
-                  placeholder="Título da ideia, dúvida ou decisão (ex: Validar se já temos Qlik Replicate licenciado)..."
+                  placeholder="Título da ideia, dúvida ou decisão (ex: Confirmar RTO exigido pelo negócio para este serviço)..."
                   className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 outline-none focus:border-indigo-500"
                   required
                 />
@@ -686,10 +831,9 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
               </div>
             </form>
 
-            {/* Existing Notes List */}
             {activeNotes.length === 0 ? (
               <div className="text-center py-6 text-xs text-slate-400">
-                Ainda não tens notas nesta pasta. Regista acima a tua primeira ideia ou dúvida!
+                Ainda não tens notas nesta pasta. Regista acima a tua primeira ideia, dúvida ou decisão!
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

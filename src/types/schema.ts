@@ -264,18 +264,39 @@ export interface UseCaseOption {
   steps: UseCaseStep[];
 }
 
+export type BlueprintSector =
+  | 'Banca & Finanças'
+  | 'Retalho & E-Commerce'
+  | 'Telecom & Media'
+  | 'Saúde & Pharma'
+  | 'Indústria & IoT'
+  | 'Seguros'
+  | 'SaaS & Tech'
+  | 'Setor Público';
+
+export interface BlueprintProof {
+  reference: string;
+  sector: string;
+  outcome: string;
+}
+
 export interface UseCase {
   id: string;
   folder:
-    | 'Banca & Dados'
-    | 'Segurança & IA'
-    | 'Apps & Mobile'
-    | 'Cloud & Modernização'
-    | 'Negócio & CRM/CDP';
+    | 'Dados & Modernização'
+    | 'Segurança, Cloud & IA'
+    | 'Resiliência & Pagamentos'
+    | 'Apps, Mobile & Escala'
+    | 'Negócio, CRM/CDP & IoT';
   title: string;
   shortTitle: string;
   summary: string;
   businessContext: string;
+  sectors: BlueprintSector[];
+  targetNfrs: string[];
+  principles: string[];
+  realWorldProofs: BlueprintProof[];
+  antiPatterns: string[];
   tags: string[];
   relatedConceptIds: string[];
   options: UseCaseOption[];

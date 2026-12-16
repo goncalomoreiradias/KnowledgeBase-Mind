@@ -1,15 +1,41 @@
 import type { UseCase } from '../types/schema';
+import { CROSS_INDUSTRY_BLUEPRINTS } from './blueprintsCrossIndustry';
 
-export const USE_CASES: UseCase[] = [
+const CORE_BLUEPRINTS: UseCase[] = [
   {
     id: 'uc-mainframe-to-cloud',
-    folder: 'Banca & Dados',
-    title: 'Ingestão de Dados de Mainframe On-Prem para Cloud (até ODL / EDL)',
-    shortTitle: 'Mainframe → Cloud (CDC / ODL)',
+    folder: 'Dados & Modernização',
+    title: 'Offloading & Ingestão de Mainframe / Legacy On-Prem para Cloud (CDC → ODL / EDL)',
+    shortTitle: 'Mainframe / Legacy → Cloud (CDC)',
     summary:
-      'Como retirar dados críticos de tabelas DB2/réplica de um Mainframe bancário On-Premises e disponibilizá-los em tempo real numa camada ODL e analítica na Cloud, sem sobrecarregar MIPS nem afetar o Core.',
+      'Como retirar dados críticos de tabelas DB2/réplica de um Mainframe (ou ERP/Oracle legacy) On-Premises e disponibilizá-los em tempo real numa camada ODL e analítica na Cloud, sem sobrecarregar MIPS nem afetar o Core.',
     businessContext:
-      'Os canais digitais (App Mobile, Open Banking) e a analítica/IA precisam de dados atualizados do Core Bancário (contas, movimentos, clientes). Consultar o Mainframe diretamente é caro (consumo de MIPS) e arriscado. Compara as 3 opções arquiteturais reais usadas na banca.',
+      'Canais digitais 24/7 (App Mobile, Open Banking, E-Commerce) e IA precisam de dados frescos dos sistemas core. Consultar o Mainframe ou ERP legacy diretamente dispara custos (MIPS) e cria riscos operacionais. Este Blueprint compara as 3 opções comprovadas na indústria.',
+    sectors: ['Banca & Finanças', 'Seguros', 'Retalho & E-Commerce', 'Setor Público', 'Telecom & Media'],
+    targetNfrs: ['Latência CDC 1–5s (ODL)', 'Impacto MIPS < 2%', 'Ordem transacional garantida', 'Cifragem em trânsito sobre Interconnect'],
+    principles: [
+      'Nunca executar queries analíticas ou leituras massivas de canais digitais diretamente nas tabelas vivas do Core/Mainframe.',
+      'Extrair uma única vez (Extract Once, Reuse Many): o stream CDC no Kafka/PubSub alimenta simultaneamente ODL, Fraude e EDL.',
+      'Isolamento via Logs de Transação ou Tabelas Réplica + conversão padronizada de formatos (EBCDIC → UTF-8) e Schema Registry.',
+      'Modernização incremental (Strangler Fig): comece por offloading de leituras (ODL) com ROI imediato em poupança de MIPS antes de tocar nas escritas.',
+    ],
+    realWorldProofs: [
+      {
+        reference: 'Grandes Bancos Europeus (ING, CaixaBank, BBVA, BNP)',
+        sector: 'Banca & Finanças',
+        outcome: 'Redução de 30%–60% no consumo de MIPS de leituras digitais ao redirecionar consultas de saldo/movimentos da App Mobile para uma ODL Cloud alimentada por CDC.',
+      },
+      {
+        reference: 'Seguradoras & Companhias Aéreas (Offloading de Core Legacy)',
+        sector: 'Seguros / Aviação',
+        outcome: 'Disponibilização de apólices e reservas em <20ms em portais web e parceiros mesmo durante janelas batch noturnas do Mainframe.',
+      },
+    ],
+    antiPatterns: [
+      'Ligar o Homebanking ou Power BI diretamente ao DB2 de produção do Mainframe (picos de tráfego degradam transações financeiras críticas!).',
+      'Criar 10 pipelines ponto-a-ponto separadas a extrair a mesma tabela do Mainframe para 10 equipas diferentes em vez de usar um Event Backbone (Kafka/PubSub).',
+      'Ignorar evolução de schemas (Schema Drift): se uma coluna mudar no DB2 sem contrato, parte todos os consumidores a jusante.',
+    ],
     tags: ['mainframe', 'cdc', 'odl', 'edl', 'db2', 'kafka', 'qlik', 'debezium', 'cloud', 'banca', 'ingestao'],
     relatedConceptIds: ['mainframe', 'db2-mainframe', 'cdc', 'event-streaming', 'etl-elt', 'odl', 'edl', 'data-governance'],
     options: [
@@ -293,13 +319,38 @@ export const USE_CASES: UseCase[] = [
   // ======================== USE CASE 2: ODL -> EDL -> ADL + GOVERNANCE ========================
   {
     id: 'uc-data-layers-governance',
-    folder: 'Banca & Dados',
-    title: 'Arquitetura de Dados Bancária: ODL → EDL → ADL & Governação',
+    folder: 'Dados & Modernização',
+    title: 'Plataforma Corporativa de Dados: ODL → EDL (Lakehouse) → ADL & Governação',
     shortTitle: 'ODL → EDL → ADL + Governação',
     summary:
-      'Como estruturar as três grandes camadas de dados de uma instituição (Operacional, Enterprise e Analítica) sob um guarda-chuva rigoroso de Data Governance, Catálogo, Linhagem e Mascaramento PII.',
+      'Como estruturar as três grandes camadas de dados de uma organização (Operacional, Enterprise e Analítica) sobre formatos abertos (Lakehouse) sob um guarda-chuva rigoroso de Data Governance, Catálogo, Linhagem e Mascaramento PII.',
     businessContext:
-      'Um dos temas mais confusos para arquitetos e áreas de negócio: qual a diferença prática entre ODL, EDL e ADL, onde entram as ferramentas de governação e que tecnologias concretas usar em cada camada.',
+      'Um dos padrões mais essenciais em qualquer grande empresa: separar claramente o consumo operacional em milissegundos (ODL), a fonte única de verdade historicizada (EDL) e os produtos analíticos/IA (ADL), provando rastreabilidade total a auditores.',
+    sectors: ['Banca & Finanças', 'Telecom & Media', 'Retalho & E-Commerce', 'Seguros', 'Saúde & Pharma', 'Indústria & IoT'],
+    targetNfrs: ['ODL < 20ms · ADL Queries em segundos', 'Histórico imutável 7–10 anos (Bronze/Silver)', 'Linhagem coluna-a-coluna automática', 'Conformidade BCBS 239 & RGPD'],
+    principles: [
+      'Separação estrita de responsabilidades: ODL (Operar agora em ms) ≠ EDL (Unificar, limpar e historicizar) ≠ ADL (Analisar, BI e IA).',
+      'Arquitetura Medalhão (Bronze Raw Imutável → Silver Curated/EDL → Gold Data Products/ADL) com formatos abertos (Apache Iceberg / Delta Lake) para zero lock-in.',
+      'Governação Automatizada por Defeito: sem Data Owner, classificação PII e regras de qualidade (Data Quality), o dado não passa para consumo amplo.',
+      'Camada Semântica única entre a ADL e o BI para que "Receita" ou "Cliente Ativo" dê o mesmo número em todos os departamentos.',
+    ],
+    realWorldProofs: [
+      {
+        reference: 'Bancos Europeus sob Norma BCBS 239 (Santander, ING, Intesa)',
+        sector: 'Banca & Finanças',
+        outcome: 'Rastreabilidade ponta-a-ponta (Linhagem) de indicadores regulatórios desde o Mainframe até aos relatórios ao Banco Central Europeu em cliques.',
+      },
+      {
+        reference: 'Netflix & Apple (Pioneiros Apache Iceberg Lakehouse)',
+        sector: 'Telecom & Media / Tech',
+        outcome: 'Eliminação da duplicação cara entre Data Lake e Data Warehouse usando tabelas abertas Apache Iceberg lidas simultaneamente por Spark, SQL e ML.',
+      },
+    ],
+    antiPatterns: [
+      'Transformar o Data Lake num "Data Swamp" (pântano de ficheiros) carregando tudo na Cloud sem catálogo, sem donos nem regras de qualidade.',
+      'Fazer toda a lógica de transformação pesada dentro de ficheiros Power BI/Excel locais (quebra a Fonte Única de Verdade!).',
+      'Misturar dados pessoais identificáveis (NIF, IBAN, saúde) sem mascaramento dinâmico em áreas analíticas abertas a dezenas de analistas.',
+    ],
     tags: ['odl', 'edl', 'adl', 'governacao', 'data governance', 'lineage', 'pii', 'bigquery', 'databricks', 'collibra', 'banca'],
     relatedConceptIds: ['odl', 'edl', 'adl', 'data-lakehouse', 'data-governance', 'data-catalog-lineage', 'pii-compliance'],
     options: [
@@ -492,13 +543,36 @@ export const USE_CASES: UseCase[] = [
   // ======================== USE CASE 3: PACKET JOURNEY + MODEL ARMOR ========================
   {
     id: 'uc-e2e-secure-ai-request',
-    folder: 'Segurança & IA',
-    title: 'Jornada Segura "De Fio a Pavio": Pedido Web até Contentor + IA (Model Armor)',
-    shortTitle: 'Pedido Seguro + Model Armor',
+    folder: 'Segurança, Cloud & IA',
+    title: 'Defesa em Profundidade "De Fio a Pavio": Edge WAF → API GW → Model Armor → Contentor → BD',
+    shortTitle: 'Fluxo Seguro + Model Armor',
     summary:
-      'O exemplo concreto passo a passo de como a informação sai do utilizador, viaja cifrada, passa por DNS, IP:Porta, WAF, Model Armor, Load Balancer, Contentor de aplicação e chega à Base de Dados.',
+      'O Blueprint de referência de como um pedido atravessa com segurança todas as camadas da arquitetura moderna: DNS, TLS 1.3, WAF, API Gateway (OAuth2), Model Armor (IA), Load Balancer, Contentor K8s, Redis e Base de Dados isolada.',
     businessContext:
-      'Ideal para visualizar de uma só vez todas as camadas invisíveis que entram em ação num único clique — comparando uma arquitetura moderna Cloud com IA protegida (Model Armor) vs uma arquitetura tradicional On-Premises.',
+      'Aplica-se a qualquer aplicação web, mobile ou serviço com IA exposto a clientes ou parceiros — mostrando como cada camada trava uma classe distinta de ameaças (rede, web, identidade, semântica IA e dados).',
+    sectors: ['Banca & Finanças', 'SaaS & Tech', 'Saúde & Pharma', 'Retalho & E-Commerce', 'Setor Público'],
+    targetNfrs: ['Cifragem TLS 1.3 + AES-256 obrigatória', 'Zero BDs acessíveis da Internet', 'Proteção OWASP Top 10 + Prompt Injection', 'Auditoria completa SIEM'],
+    principles: [
+      'Defense in Depth (Defesa em Profundidade): nunca confie numa única barreira — combine WAF (web) + OAuth2 (identidade) + Model Armor (IA) + Rede Privada (dados).',
+      'Exposição Mínima: apenas a porta 443 (HTTPS) está aberta no perímetro; contentores e bases de dados vivem exclusivamente em IPs privados.',
+      'Validação sempre no Servidor (Backend/Gateway): nunca confie em verificações feitas apenas no browser ou app mobile.',
+    ],
+    realWorldProofs: [
+      {
+        reference: 'Referências OWASP Top 10 & OWASP Top 10 for LLM Applications',
+        sector: 'Transversal (Todos os Setores)',
+        outcome: 'Padrão internacional de controlo contra SQL Injection, DDoS, Broken Access Control, Prompt Injection e Sensitive Information Disclosure.',
+      },
+      {
+        reference: 'Arquiteturas Bancárias Cloud + IA Generativa (Google Cloud Armor + Model Armor)',
+        sector: 'Banca & Finanças',
+        outcome: 'Permite abrir assistentes e serviços inteligentes a clientes/colaboradores garantindo bloqueio automático de Jailbreaks e fuga de PII (NIF/IBAN).',
+      },
+    ],
+    antiPatterns: [
+      'Abrir a porta 5432 (PostgreSQL) ou 1521 (Oracle) ou 22 (SSH) à Internet pública (`0.0.0.0/0`) — é comprometido por bots em minutos!',
+      'Achar que um WAF tradicional protege um chatbot/LLM contra ataques em linguagem natural (Prompt Injection / fuga de dados).',
+    ],
     tags: ['dns', 'tls', 'waf', 'model armor', 'ip', 'porta', 'load balancer', 'container', 'kubernetes', 'seguranca', 'ia'],
     relatedConceptIds: ['client-browser', 'dns', 'tls-encryption', 'ip-ports', 'firewall-waf', 'api-gateway', 'model-armor', 'load-balancer', 'container-docker', 'databases-root'],
     options: [
@@ -678,13 +752,36 @@ export const USE_CASES: UseCase[] = [
   // ======================== USE CASE 4: DATABASE MODERNIZATION ========================
   {
     id: 'uc-database-modernization',
-    folder: 'Cloud & Modernização',
-    title: 'Escolha & Modernização de Bases de Dados (Oracle → PostgreSQL vs Poliglota)',
-    shortTitle: 'Oracle vs Postgres vs Poliglota',
+    folder: 'Dados & Modernização',
+    title: 'Modernização & Persistência Poliglota de Bases de Dados (Oracle → PostgreSQL vs Multi-Motor)',
+    shortTitle: 'Modernização BDs & Poliglota',
     summary:
-      'Guia prático de decisão para sair de bases de dados proprietárias caras (Oracle/SQL Server) ou desenhar a camada de dados certa para uma nova aplicação empresarial.',
+      'Blueprint de decisão para sair de bases de dados proprietárias caras (Oracle/SQL Server) sem downtime (via CDC) ou desenhar uma arquitetura poliglota moderna combinando SQL, Cache, Documental e OLAP.',
     businessContext:
-      'Muitas organizações gastam milhões por ano em licenciamento Oracle para cargas que hoje correm com igual fiabilidade e 60–80% menos custo em PostgreSQL gerido ou numa arquitetura poliglota moderna.',
+      'Muitas empresas em todos os setores gastam milhões em licenças legacy para cargas que hoje correm com 60–80% menos TCO em PostgreSQL PaaS (com JSONB e pgvector) ou separando claramente Cache, Transações e Analítica.',
+    sectors: ['Banca & Finanças', 'Retalho & E-Commerce', 'SaaS & Tech', 'Telecom & Media', 'Seguros', 'Indústria & IoT'],
+    targetNfrs: ['Redução TCO 50–80% em licenciamento', 'Cutover com downtime < 5 min (CDC)', 'Separação rigorosa OLTP vs OLAP', 'Zero vendor lock-in SQL'],
+    principles: [
+      'Escolha o motor certo para o padrão de acesso (Persistência Poliglota) — nunca force 1 único motor a ser cache, transações, pesquisa full-text e data warehouse.',
+      'Comece com PostgreSQL por defeito para novas aplicações (ANSI SQL + ACID + JSONB + pgvector + 100% portátil entre todas as Clouds).',
+      'Migre sempre de forma progressiva com CDC contínuo e testes de carga reais (Shadow Traffic) antes da troca final (Cutover).',
+    ],
+    realWorldProofs: [
+      {
+        reference: 'Amazon (Migração interna de Oracle para PostgreSQL/DynamoDB)',
+        sector: 'Retalho & Tech',
+        outcome: 'Desativou ~7.500 bases de dados Oracle reduzindo custos de base de dados em >60% e latência em 40% através de persistência poliglota.',
+      },
+      {
+        reference: 'Programas de Saída de Oracle em Banca & Telecom Europeias',
+        sector: 'Banca & Telecom',
+        outcome: 'Migração sistemática de aplicações departamentais e APIs para Cloud SQL / AlloyDB / Aurora PostgreSQL com payback típico inferior a 18 meses.',
+      },
+    ],
+    antiPatterns: [
+      'Escolher uma base de dados NoSQL na moda para dados altamente relacionais/financeiros só porque "escala" (acaba a reinventar JOINs e transações no código!).',
+      'Tentar migrar 20 anos de procedimentos complexos PL/SQL da Oracle num único fim de semana sem CDC nem plano de rollback.',
+    ],
     tags: ['oracle', 'postgresql', 'mysql', 'mongodb', 'redis', 'sql', 'nosql', 'modernizacao', 'licenciamento', 'cloud'],
     relatedConceptIds: ['databases-root', 'sql-language', 'rdbms', 'oracle-db', 'postgresql', 'mysql', 'nosql', 'document-db', 'key-value-cache'],
     options: [
@@ -824,13 +921,37 @@ export const USE_CASES: UseCase[] = [
   // ======================== USE CASE 5: MOBILE APP iOS vs ANDROID ========================
   {
     id: 'uc-mobile-app-ios-android',
-    folder: 'Apps & Mobile',
-    title: 'Construção & Publicação de uma App Móvel Bancária (App Store iOS vs Google Play)',
+    folder: 'Apps, Mobile & Escala',
+    title: 'Construção, BFF & Publicação de Apps Móveis à Escala (App Store iOS vs Google Play)',
     shortTitle: 'App Móvel: iOS vs Android',
     summary:
-      'De fio a pavio: como uma equipa constrói, testa, assina digitalmente e lança uma App Mobile em iOS e Android — comparando Cross-Platform (Flutter/React Native) vs Nativo (Swift + Kotlin) e as diferenças práticas das lojas.',
+      'Blueprint ponta-a-ponta de engenharia mobile: escolha entre Cross-Platform (Flutter/React Native) vs Nativo (Swift+Kotlin), segurança local (Biometria/SSL Pinning), BFF dedicado, CI/CD e diferenças práticas entre Apple App Store e Google Play.',
     businessContext:
-      'Decisão frequente de Produto e Arquitetura ao lançar uma nova App: devemos ter 2 equipas nativas ou 1 equipa Cross-Platform? Como funcionam os certificados, a revisão rigorosa da Apple vs Google Play e como atualizar conteúdos sem esperar aprovação?',
+      'Aplica-se a qualquer setor B2C/B2B com canal móvel (Banca, Retalho, Mobilidade, Saúde, Seguros): evita os erros clássicos de equipas duplicadas, atrasos nas revisões da Apple e quebra de versões antigas instaladas nos clientes.',
+    sectors: ['Banca & Finanças', 'Retalho & E-Commerce', 'Saúde & Pharma', 'Seguros', 'SaaS & Tech'],
+    targetNfrs: ['Crash-free rate > 99,8%', 'Compatibilidade API com últimas N versões', 'SSL Pinning + Biometria Nativa', 'Phased Rollout 1% → 100%'],
+    principles: [
+      'Lógica de negócio vive no BFF/Backend, NUNCA duplicada no código iOS e Android (a app foca-se em UX, biometria e estado offline).',
+      'Versionamento retroativo de APIs + mecanismo de "Force Update" para emergências de segurança.',
+      'Desacoplar conteúdos dinâmicos (banners, textos, campanhas) via Headless CMS para publicar em minutos sem esperar 48h pela revisão da Apple!',
+      'Lançamentos faseados (Phased Rollout) + Real User Monitoring (RUM) para travar crashes antes de afetarem 100% dos clientes.',
+    ],
+    realWorldProofs: [
+      {
+        reference: 'Nubank (>100M clientes em Flutter único)',
+        sector: 'Banca Digital',
+        outcome: 'Unificou equipas iOS e Android numa única base de código Flutter com paridade total de funcionalidades e ganhos expressivos de velocidade de entrega.',
+      },
+      {
+        reference: 'Shopify & Microsoft (React Native à Escala)',
+        sector: 'Retalho & SaaS',
+        outcome: 'Mais de 80% de partilha de código entre iOS e Android mantendo fluidez nativa e equipas alinhadas com o stack TypeScript/React.',
+      },
+    ],
+    antiPatterns: [
+      'Alterar um campo obrigatório na API de produção sem versionar (`/v1` → `/v2`), partindo instantaneamente a app de 40% dos clientes que ainda não atualizaram na App Store!',
+      'Compilar e assinar pacotes iOS/Android manualmente no portátil de um programador em vez de usar CI/CD automatizado (Fastlane + Cofre de Certificados).',
+    ],
     tags: ['mobile', 'ios', 'android', 'app store', 'google play', 'flutter', 'react native', 'swift', 'kotlin', 'cicd', 'bff'],
     relatedConceptIds: ['mobile-apps', 'app-stores-ios-android', 'git-version-control', 'cicd-devops', 'api-gateway', 'cms-dxp', 'observability-apm'],
     options: [
@@ -984,13 +1105,37 @@ export const USE_CASES: UseCase[] = [
   // ======================== USE CASE 6: ENTERPRISE AI (API vs OPEN-SOURCE/INTERNAL) ========================
   {
     id: 'uc-enterprise-ai-agents',
-    folder: 'Segurança & IA',
-    title: 'IA & Agentes em Processos Empresariais: API Cloud vs Modelos Open-Weight Internos',
-    shortTitle: 'IA em Processos: API vs Open-Source',
+    folder: 'Segurança, Cloud & IA',
+    title: 'IA Generativa, RAG & Agentes em Processos Empresariais (API Enterprise vs Open-Weight Privado)',
+    shortTitle: 'IA & Agentes: API vs Open-Source',
     summary:
-      'Como ligar modelos de IA (LLMs proprietários ou Open-Weight alojados internamente) aos documentos e processos reais da empresa via RAG, Agentes/MCP e Model Armor — sem fugas de dados nem alucinações.',
+      'Como integrar LLMs e Agentes nos processos operacionais reais da empresa usando RAG (conhecimento privado com citações), MCP (ação em sistemas), Model Armor (blindagem) e MLOps — comparando APIs Frontier privadas vs Modelos Open-Weight (Llama/Mistral) em GPUs próprias.',
     businessContext:
-      'As empresas querem passar de chats isolados para IA integrada nos processos (ex: análise de crédito, triagem de emails, onboarding KYC). Compara quando usar APIs Frontier geridas (Gemini/Claude/GPT) vs correr modelos Open-Weight (Llama/Mistral) nas tuas próprias GPUs.',
+      'O maior desafio atual em todos os setores: passar de protótipos de chat isolados para IA auditável, económica, sem alucinações e conforme ao EU AI Act a operar dentro de processos reais de negócio.',
+    sectors: ['Banca & Finanças', 'Seguros', 'Saúde & Pharma', 'Retalho & E-Commerce', 'Telecom & Media', 'SaaS & Tech', 'Setor Público'],
+    targetNfrs: ['Zero treino de fornecedor nos teus dados', 'Grounding com citações (RAG)', 'Evals automáticos >95% precisão', 'Conformidade EU AI Act + Human-in-the-Loop'],
+    principles: [
+      'Comece com Prompting + RAG (conhecimento atualizado sem re-treinar); use Fine-Tuning apenas para formato/estilo ou otimização de modelos pequenos.',
+      'AI Gateway + Roteamento de Modelos: envie tarefas simples/massivas para modelos rápidos/baratos (Flash/Mini ou Open-Weight) e raciocínio complexo para modelos Frontier.',
+      'Segurança Semântica Obrigatória: Model Armor / Guardrails à entrada e à saída + Permissões ACL respeitadas na pesquisa vetorial (um utilizador nunca recebe documentos que não pode ver!).',
+      'Human-in-the-Loop em ações financeiras, médicas ou legais irreversíveis — o Agente prepara 90% do trabalho e o humano aprova o passo final.',
+    ],
+    realWorldProofs: [
+      {
+        reference: 'Morgan Stanley & JPMorgan (Assistentes RAG p/ Consultores)',
+        sector: 'Banca & Gestão de Ativos',
+        outcome: 'Dezenas de milhares de consultores acedem a >100.000 relatórios de investigação em segundos com citações verificáveis e aprovação interna rigorosa.',
+      },
+      {
+        reference: 'Klarna & Contact Centers Europeus (Agentes Integrados no CRM)',
+        sector: 'Fintech & Retalho',
+        outcome: 'Resolução de grande parte das interações de suporte rotineiras em minutos, reduzindo drasticamente tempos de espera mantendo escalamento humano para casos complexos.',
+      },
+    ],
+    antiPatterns: [
+      'Indexar toda a intranet da empresa numa Vector DB SEM filtros de permissão (ACL) — um estagiário pergunta ao chatbot "qual o salário do diretor?" e o RAG responde!',
+      'Colocar IA em produção sem um conjunto de testes automáticos (Evals) nem limites de orçamento de tokens (um loop infinito de um Agente pode gastar milhares de euros numa noite!).',
+    ],
     tags: ['ia', 'ai', 'llm', 'open source', 'llama', 'mistral', 'gemini', 'rag', 'vector db', 'agentes', 'mcp', 'model armor', 'gpu'],
     relatedConceptIds: ['ai-ml-fundamentals', 'llm-foundation-models', 'open-source-vs-proprietary-ai', 'rag-vector-db', 'ai-agents-mcp', 'model-armor', 'mlops-ai-lifecycle', 'gpu-tpu-ai-chips'],
     options: [
@@ -1146,13 +1291,36 @@ export const USE_CASES: UseCase[] = [
   // ======================== USE CASE 7: CRM + CDP + DATA LAYERS (360 CLIENTE) ========================
   {
     id: 'uc-crm-cdp-customer360',
-    folder: 'Negócio & CRM/CDP',
-    title: 'Ecossistema Cliente 360º: CRM + CDP + Dados (ODL/ADL) & Personalização Omnicanal',
-    shortTitle: 'CRM + CDP + Dados 360º',
+    folder: 'Negócio, CRM/CDP & IoT',
+    title: 'Ecossistema Cliente 360º: MDM + CRM + CDP + Dados (ODL/ADL) & Ativação Omnicanal',
+    shortTitle: 'CRM + CDP + Cliente 360º',
     summary:
-      'Como encaixar sem duplicação caótica o site Web, a App Mobile, o CRM (Salesforce), a CDP e a plataforma de dados (ODL/EDL/ADL) para oferecer atendimento e campanhas inteligentes em tempo real.',
+      'Como encaixar sem duplicação caótica o site Web, App Mobile, MDM (Golden Record), CRM (Salesforce/Dynamics), CDP e a plataforma de dados (ODL/EDL/ADL) para atendimento e personalização omnicanal em tempo real.',
     businessContext:
-      'Áreas de Marketing, Comercial e IT chocam muitas vezes sobre onde deve viver a "Visão 360º do Cliente": no CRM? Numa CDP? No Data Warehouse? Compara a arquitetura Composable CDP (moderna sobre a EDL) vs Packaged CDP em tempo real.',
+      'Transversal a Banca, Retalho, Telecom, Seguros e Hotelaria: resolve o conflito clássico entre Marketing, Comercial e IT sobre onde deve viver o perfil 360º do cliente e como respeitar consentimentos RGPD em todos os canais.',
+    sectors: ['Banca & Finanças', 'Retalho & E-Commerce', 'Telecom & Media', 'Seguros', 'SaaS & Tech'],
+    targetNfrs: ['Perfil unificado sem duplicados (MDM)', 'Consentimento RGPD propagado em segundos', 'CRM leve sem dados brutos massivos', 'Ativação omnicanal consistente'],
+    principles: [
+      'O CRM é o ecrã de trabalho humano (vendas/suporte), NÃO um Data Warehouse — alimente-o apenas com perfis enriquecidos e alertas acionáveis!',
+      'Fonte Única de Consentimento (Consent Management): se o cliente revogar marketing na App, a CDP/Reverse ETL trava imediatamente emails, SMS e chamadas no CRM.',
+      'Avalie Composable CDP (sobre BigQuery/Snowflake/Databricks) antes de comprar mais uma base de dados fechada que duplica todos os dados corporativos.',
+    ],
+    realWorldProofs: [
+      {
+        reference: 'Grandes Retalhistas & Operadoras Telecom (Composable CDP + Reverse ETL)',
+        sector: 'Retalho & Telecom',
+        outcome: 'Aumento de 15–30% na conversão de campanhas personalizadas e redução de custos SaaS ao ativar audiências diretamente a partir do Data Warehouse/Lakehouse.',
+      },
+      {
+        reference: 'Banca Omnicanal (Salesforce Financial Services + ODL + CDP)',
+        sector: 'Banca & Seguros',
+        outcome: 'Gestores de conta veem em tempo real simulações feitas na App e alertas de retenção/churn sem nunca consultar manualmente 5 sistemas antigos.',
+      },
+    ],
+    antiPatterns: [
+      'Despejar milhões de cliques de navegação ou extratos completos diretamente nas tabelas do CRM (dispara custos de armazenamento SaaS e torna o CRM inutilizável!).',
+      'Ter 3 definições diferentes de "Cliente" entre o CRM, a CDP e o Core/ERP por falta de identificador mestre (MDM / Golden Record).',
+    ],
     tags: ['crm', 'cdp', 'salesforce', 'segment', 'personalizacao', 'marketing', 'omnicanal', 'odl', 'adl', 'reverse etl', 'bi'],
     relatedConceptIds: ['crm', 'cdp', 'odl', 'edl', 'adl', 'event-streaming', 'bi-analytics-tools', 'pii-compliance'],
     options: [
@@ -1289,3 +1457,18 @@ export const USE_CASES: UseCase[] = [
     ],
   },
 ];
+
+export const USE_CASES: UseCase[] = [
+  ...CORE_BLUEPRINTS.slice(0, 3),
+  CROSS_INDUSTRY_BLUEPRINTS[0], // Landing Zone & Zero Trust
+  CROSS_INDUSTRY_BLUEPRINTS[1], // Multi-Region HA & DR
+  CROSS_INDUSTRY_BLUEPRINTS[2], // Real-Time Payments & Anti-Fraud
+  CORE_BLUEPRINTS[3], // DB Modernization
+  CORE_BLUEPRINTS[4], // Mobile iOS vs Android
+  CROSS_INDUSTRY_BLUEPRINTS[3], // High-Scale E-Commerce & SaaS
+  CORE_BLUEPRINTS[5], // Enterprise AI & Agents
+  CORE_BLUEPRINTS[6], // CRM + CDP 360
+  CROSS_INDUSTRY_BLUEPRINTS[4], // Industrial IoT & Edge
+];
+
+export const BLUEPRINTS = USE_CASES;

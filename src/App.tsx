@@ -343,7 +343,7 @@ export function App() {
               }`}
             >
               <Briefcase className="w-3.5 h-3.5" />
-              <span>Casos de Uso</span>
+              <span>Blueprints</span>
             </button>
           </nav>
         ) : (

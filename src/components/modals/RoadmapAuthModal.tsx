@@ -51,7 +51,7 @@ export const RoadmapAuthModal: React.FC<RoadmapAuthModalProps> = ({ isOpen, onCl
                 { label: 'Relações', val: RELATIONS.length },
                 { label: 'Sub-Mapas', val: SUBMAPS.length },
                 { label: 'Siglas SA', val: ACRONYMS.length },
-                { label: 'Casos Uso', val: USE_CASES.length },
+                { label: 'Blueprints', val: USE_CASES.length },
               ].map((stat) => (
                 <div key={stat.label} className="bg-white rounded-lg p-2 border border-emerald-200/80">
                   <div className="text-lg font-extrabold text-slate-900">{stat.val}</div>

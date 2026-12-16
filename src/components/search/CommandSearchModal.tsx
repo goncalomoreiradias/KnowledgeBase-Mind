@@ -218,11 +218,11 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
             </div>
           )}
 
-          {/* Use Cases */}
+          {/* Blueprints */}
           {results.matchedUseCases.length > 0 && (
             <div>
               <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-1.5">
-                Casos de Uso & Arquiteturas Reais
+                Blueprints & Arquiteturas de Referência
               </div>
               <div className="space-y-1">
                 {results.matchedUseCases.map((uc) => (
