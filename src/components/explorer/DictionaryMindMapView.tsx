@@ -6,7 +6,6 @@ import {
   LayoutGrid,
   RotateCcw,
   Search,
-  Sparkles,
   Tag,
   X,
 } from 'lucide-react';
@@ -136,13 +135,13 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
     levelFilter !== 'all';
 
   return (
-    <div className="flex-1 flex flex-col h-full min-w-0 bg-[#F8FAFC] overflow-hidden">
+    <div className="flex-1 flex flex-col h-full min-w-0 bg-[#FAFAF8] overflow-hidden">
       {/* Search & Controls Header */}
-      <div className="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 space-y-3 shrink-0">
+      <div className="bg-white/95 backdrop-blur-md border-b border-black/[0.08] px-5 sm:px-7 py-4 space-y-3 shrink-0">
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
           {/* Powerful Search Input */}
           <div className="relative flex-1">
-            <Search className="w-4.5 h-4.5 text-indigo-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#8C8A82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
@@ -152,7 +151,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                 onQueryChange(e.target.value);
               }}
               placeholder='Pesquisar por conceito, tag, sigla ou vendor (ex: "Bases de dados", "Oracle", "ODL", "Model Armor", "CDC")...'
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition-all"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#FAFAF8] border border-black/[0.1] focus:bg-white focus:border-[#111110]/40 text-sm text-[#111110] placeholder:text-[#9A9890] outline-none transition-all"
             />
             {query && (
               <button
@@ -161,7 +160,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                   onQueryChange('');
                   setExpandedIds([]);
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#8C8A82] hover:text-[#111110] hover:bg-black/[0.05] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -170,14 +169,14 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
 
           {/* Mode Toggle: Mind-Map vs Catalog Cards */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+            <div className="inline-flex bg-black/[0.04] p-1 rounded-xl border border-black/[0.07]">
               <button
                 type="button"
                 onClick={() => setViewMode('mindmap')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   viewMode === 'mindmap'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
+                    : 'text-[#63625C] hover:text-[#111110]'
                 }`}
               >
                 <GitFork className="w-3.5 h-3.5" />
@@ -186,10 +185,10 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   viewMode === 'cards'
-                    ? 'bg-white text-indigo-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
+                    : 'text-[#63625C] hover:text-[#111110]'
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -202,8 +201,8 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
         {/* Filters + Quick Try Chips Row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              <Filter className="w-3 h-3" /> Filtros:
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-mono text-[#8C8A82] uppercase tracking-[0.12em]">
+              <Filter className="w-3 h-3" /> Filtros
             </span>
             <select
               value={domainFilter}
@@ -211,7 +210,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                 setExpandedIds([]);
                 setDomainFilter(e.target.value as DomainId | 'all');
               }}
-              className="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:border-indigo-400 cursor-pointer"
+              className="text-xs font-medium bg-[#FAFAF8] border border-black/[0.09] rounded-lg px-2.5 py-1.5 text-[#3F3E3A] outline-none focus:border-[#111110]/40 cursor-pointer"
             >
               <option value="all">Todos os Domínios</option>
               {DOMAINS.map((d) => (
@@ -227,9 +226,9 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                 setExpandedIds([]);
                 setParadigmFilter(e.target.value as ParadigmType | 'all');
               }}
-              className="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:border-indigo-400 cursor-pointer"
+              className="text-xs font-medium bg-[#FAFAF8] border border-black/[0.09] rounded-lg px-2.5 py-1.5 text-[#3F3E3A] outline-none focus:border-[#111110]/40 cursor-pointer"
             >
-              <option value="all">Cloud & On-Prem (Todos)</option>
+              <option value="all">Cloud &amp; On-Prem (Todos)</option>
               <option value="Agnóstico">Agnóstico</option>
               <option value="Cloud">Cloud</option>
               <option value="On-Prem">On-Prem</option>
@@ -242,7 +241,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                 setExpandedIds([]);
                 setLevelFilter(e.target.value as ConceptLevel | 'all');
               }}
-              className="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 outline-none focus:border-indigo-400 cursor-pointer"
+              className="text-xs font-medium bg-[#FAFAF8] border border-black/[0.09] rounded-lg px-2.5 py-1.5 text-[#3F3E3A] outline-none focus:border-[#111110]/40 cursor-pointer"
             >
               <option value="all">Todos os Níveis</option>
               <option value="Fundamental">Fundamental</option>
@@ -251,12 +250,12 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
             </select>
 
             {activeTag && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 border border-indigo-200">
-                <Tag className="w-3 h-3" />#{activeTag}
+              <span className="inline-flex items-center gap-1 text-xs font-mono px-2.5 py-1 rounded-lg bg-[#111110] text-[#FAFAF8]">
+                <Tag className="w-3 h-3 text-[#C9A86A]" />#{activeTag}
                 <button
                   type="button"
                   onClick={() => onActiveTagChange(null)}
-                  className="ml-0.5 hover:text-indigo-950 cursor-pointer"
+                  className="ml-0.5 hover:text-[#C9A86A] cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -264,13 +263,13 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
             )}
 
             {focusConcept && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-200">
+              <span className="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-[#FBF8F1] text-[#7D5B1C] border border-[#C9A86A]/40">
                 <Compass className="w-3 h-3" />
                 Foco: {focusConcept.shortName}
                 <button
                   type="button"
                   onClick={onClearFocusConcept}
-                  className="ml-0.5 hover:text-amber-950 cursor-pointer"
+                  className="ml-0.5 hover:text-[#111110] cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -281,7 +280,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="text-xs font-semibold text-slate-500 hover:text-rose-600 px-2 py-1 cursor-pointer"
+                className="text-xs font-medium text-[#63625C] hover:text-[#111110] px-2 py-1 cursor-pointer"
               >
                 Limpar filtros
               </button>
@@ -291,17 +290,17 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
           {/* Mind-Map Depth Controls */}
           {viewMode === 'mindmap' && (
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold text-slate-500">Profundidade:</span>
-              <div className="inline-flex bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+              <span className="text-[11px] font-mono text-[#8C8A82]">Profundidade</span>
+              <div className="inline-flex bg-black/[0.04] rounded-lg p-0.5 border border-black/[0.07]">
                 {[1, 2, 3].map((d) => (
                   <button
                     key={d}
                     type="button"
                     onClick={() => setHopDepth(d)}
-                    className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-medium transition-colors cursor-pointer ${
                       hopDepth === d
-                        ? 'bg-indigo-600 text-white'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#111110] text-[#FAFAF8]'
+                        : 'text-[#63625C] hover:text-[#111110]'
                     }`}
                   >
                     {d === 1 ? '1 salto' : d === 2 ? '2 saltos' : '3 saltos'}
@@ -312,7 +311,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                 <button
                   type="button"
                   onClick={handleResetDrillDown}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#63625C] hover:text-[#111110] bg-white px-2.5 py-1 rounded-lg border border-black/[0.09] cursor-pointer"
                   title="Repor expansões manuais"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -323,10 +322,10 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
           )}
         </div>
 
-        {/* Quick Search Chips */}
+        {/* Quick Search Editorial Links */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <span className="text-[11px] font-semibold text-slate-400 shrink-0 mr-1 flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-amber-500" /> Experimenta:
+          <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8A82] shrink-0 mr-1.5">
+            Atalhos
           </span>
           {QUICK_SEARCH_PROMPTS.map((chip) => {
             const active = query.toLowerCase() === chip.toLowerCase();
@@ -340,10 +339,10 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                   setExpandedIds([]);
                   onQueryChange(chip);
                 }}
-                className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors shrink-0 cursor-pointer ${
+                className={`text-[11px] font-medium px-2.5 py-1 rounded-lg border transition-colors shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-indigo-600 text-white border-indigo-600'
-                    : 'bg-slate-50 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border-slate-200'
+                    ? 'bg-[#111110] text-[#FAFAF8] border-[#111110]'
+                    : 'bg-[#FAFAF8] hover:bg-black/[0.04] text-[#4A4944] hover:text-[#111110] border-black/[0.08]'
                 }`}
               >
                 {chip}
@@ -358,19 +357,19 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
         <div className="flex-1 relative min-h-0">
           {subgraph.concepts.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center p-8 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-                <Search className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-2xl bg-black/[0.04] flex items-center justify-center text-[#8C8A82] mb-3">
+                <Search className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-slate-800">
+              <h3 className="font-editorial text-xl text-[#111110]">
                 Nenhum conceito encontrado para "{query}"
               </h3>
-              <p className="text-xs text-slate-500 mt-1 max-w-md">
+              <p className="text-xs text-[#63625C] mt-1 max-w-md">
                 Tenta pesquisar por termos como "Bases de dados", "SQL", "Oracle", "Mainframe", "ODL", "Model Armor" ou limpa os filtros ativos.
               </p>
               <button
                 type="button"
                 onClick={handleResetAll}
-                className="mt-4 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 cursor-pointer"
+                className="mt-4 px-4 py-2 rounded-xl bg-[#111110] text-[#FAFAF8] text-xs font-medium hover:bg-[#262624] cursor-pointer"
               >
                 Ver Mind-Map de Bases de Dados
               </button>
@@ -392,10 +391,10 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
               showExpandButtons
               mapKey={`mindmap-${seedIds.join(',')}-${hopDepth}-${expandedIds.join(',')}`}
               headerOverlay={
-                <div className="bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-sm max-w-md">
+                <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl px-4 py-2.5 shadow-[0_4px_16px_rgba(17,17,16,0.06)] max-w-md">
                   <div className="flex items-center gap-2">
-                    <GitFork className="w-4 h-4 text-indigo-600 shrink-0" />
-                    <span className="text-xs font-extrabold text-slate-900 truncate">
+                    <GitFork className="w-3.5 h-3.5 text-[#C9A86A] shrink-0" />
+                    <span className="text-xs font-semibold text-[#111110] truncate">
                       {focusConcept
                         ? `Mind-Map centrado em: ${focusConcept.shortName}`
                         : query.trim()
@@ -405,8 +404,8 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                         : 'Mind-Map Interativo: Bases de Dados (Drill-Down)'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                    Clica nos botões <strong className="text-indigo-700">+N drill-down</strong> nos cartões para expandir novas ligações até explorares toda a rede!
+                  <p className="text-[11px] text-[#63625C] mt-0.5 leading-snug">
+                    Clica em <strong className="text-[#111110]">+N drill-down</strong> nos cartões para expandir novas ligações na rede.
                   </p>
                 </div>
               }

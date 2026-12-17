@@ -17,6 +17,7 @@ import {
 import { ArrowDown, ArrowRight, Eye, EyeOff, Focus, Layers } from 'lucide-react';
 import { knowledgeGraph } from '../../data';
 import { computeDagrePositions, RELATION_TYPE_META } from '../../engine/graphEngine';
+import { useLearningState } from '../../hooks/useLearningState';
 import type { Concept, ConceptRelation } from '../../types/schema';
 import { ConceptNode, type ConceptNodeData } from './ConceptNode';
 import { CustomRelationEdge, type RelationEdgeData } from './CustomRelationEdge';
@@ -49,7 +50,7 @@ const SleekMiniMapNode: React.FC<MiniMapNodeProps> = memo(
           rx={r}
           ry={r}
           fill="#FFFFFF"
-          stroke={selected ? '#4F46E5' : '#CBD5E1'}
+          stroke={selected ? '#111110' : '#D6D3CA'}
           strokeWidth={selected ? 14 : 7}
         />
         {/* Colored top accent pill */}
@@ -211,6 +212,7 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
 }) => {
   const { fitView } = useReactFlow();
   const [showMiniMap, setShowMiniMap] = useState(true);
+  const { state: learningState } = useLearningState();
 
   const visibleIdSet = useMemo(() => new Set(concepts.map((c) => c.id)), [concepts]);
 
@@ -307,6 +309,8 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
             ? knowledgeGraph.getHiddenNeighborCount(concept.id, visibleIdSet)
             : 0,
           layoutDirection,
+          masteryStatus: learningState.conceptMastery[concept.id] ?? 'unexplored',
+          isBookmarked: learningState.bookmarkedConceptIds.includes(concept.id),
           onExpandNeighbors,
         },
       };
@@ -345,7 +349,7 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
           type: MarkerType.ArrowClosed,
           width: 16,
           height: 16,
-          color: isHighlighted ? '#4F46E5' : meta.color,
+          color: isHighlighted ? '#111110' : meta.color,
         },
       };
     });
@@ -363,6 +367,8 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
     showExpandButtons,
     onExpandNeighbors,
     onSelectRelation,
+    learningState.conceptMastery,
+    learningState.bookmarkedConceptIds,
   ]);
 
   useEffect(() => {
@@ -373,27 +379,27 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
   }, [mapKey, layoutDirection, concepts.length, fitView]);
 
   return (
-    <div className="relative w-full h-full bg-[#F8FAFC]">
+    <div className="relative w-full h-full bg-[#FAFAF8]">
       {headerOverlay && (
         <div className="absolute top-3 left-3 right-3 z-20 pointer-events-none flex items-start justify-between gap-3">
           <div className="pointer-events-auto">{headerOverlay}</div>
 
-          <div className="pointer-events-auto flex items-center gap-1.5 bg-white/95 backdrop-blur border border-slate-200 rounded-xl p-1 shadow-sm">
+          <div className="pointer-events-auto flex items-center gap-1 bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl p-1 shadow-[0_4px_16px_rgba(17,17,16,0.06)]">
             {onToggleDirection && (
               <button
                 type="button"
                 onClick={onToggleDirection}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#3F3E3A] hover:text-[#111110] hover:bg-black/[0.04] transition-colors cursor-pointer"
                 title="Alternar direção do mapa (Horizontal / Vertical)"
               >
                 {layoutDirection === 'LR' ? (
                   <>
-                    <ArrowRight className="w-3.5 h-3.5 text-indigo-600" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#111110]" />
                     Fluxo (Esq → Dir)
                   </>
                 ) : (
                   <>
-                    <ArrowDown className="w-3.5 h-3.5 text-indigo-600" />
+                    <ArrowDown className="w-3.5 h-3.5 text-[#111110]" />
                     Hierarquia (Topo → Base)
                   </>
                 )}
@@ -402,23 +408,23 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
             <button
               type="button"
               onClick={() => setShowMiniMap((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#3F3E3A] hover:text-[#111110] hover:bg-black/[0.04] transition-colors cursor-pointer"
               title={showMiniMap ? 'Ocultar minimapa' : 'Mostrar minimapa'}
             >
               {showMiniMap ? (
-                <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                <EyeOff className="w-3.5 h-3.5 text-[#8C8A82]" />
               ) : (
-                <Eye className="w-3.5 h-3.5 text-indigo-600" />
+                <Eye className="w-3.5 h-3.5 text-[#111110]" />
               )}
               <span className="hidden sm:inline">Minimapa</span>
             </button>
             <button
               type="button"
               onClick={() => fitView({ padding: 0.14, duration: 320 })}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#3F3E3A] hover:text-[#111110] hover:bg-black/[0.04] transition-colors cursor-pointer"
               title="Centrar mapa completo"
             >
-              <Focus className="w-3.5 h-3.5 text-slate-500" />
+              <Focus className="w-3.5 h-3.5 text-[#63625C]" />
               Ajustar
             </button>
           </div>
@@ -437,7 +443,7 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
         maxZoom={1.7}
         proOptions={{ hideAttribution: true }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1.2} color="#CBD5E1" />
+        <Background variant={BackgroundVariant.Dots} gap={22} size={1.15} color="#D4D1C7" />
         <Controls position="bottom-left" showInteractive={false} />
         {showMiniMap && (
           <MiniMap
@@ -445,24 +451,24 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
             pannable
             zoomable
             nodeComponent={SleekMiniMapNode}
-            bgColor="#F8FAFC"
-            maskColor="rgba(226, 232, 240, 0.52)"
-            maskStrokeColor="#6366F1"
-            maskStrokeWidth={1.5}
+            bgColor="#FAFAF8"
+            maskColor="rgba(17, 17, 16, 0.06)"
+            maskStrokeColor="#111110"
+            maskStrokeWidth={1.2}
             nodeColor={(n) => {
               const d = n.data as ConceptNodeData | undefined;
-              return d?.domain?.color ?? '#64748B';
+              return d?.domain?.color ?? '#63625C';
             }}
             style={{ width: 196, height: 128 }}
           />
         )}
       </ReactFlow>
 
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/92 backdrop-blur border border-slate-200/80 shadow-xs text-[11px] text-slate-500">
-        <Layers className="w-3.5 h-3.5 text-indigo-500" />
-        <span>
-          <strong className="text-slate-700">{concepts.length}</strong> conceitos ·{' '}
-          <strong className="text-slate-700">{relations.length}</strong> relações clicáveis · Clica num bloco ou numa relação para explorar
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/92 backdrop-blur-md border border-black/[0.08] shadow-[0_2px_10px_rgba(17,17,16,0.05)] text-[11px] text-[#63625C]">
+        <Layers className="w-3.5 h-3.5 text-[#C9A86A]" />
+        <span className="font-mono text-[10.5px]">
+          <strong className="text-[#111110] font-semibold">{concepts.length}</strong> conceitos ·{' '}
+          <strong className="text-[#111110] font-semibold">{relations.length}</strong> relações clicáveis · Clica num bloco ou ligação para explorar
         </span>
       </div>
     </div>

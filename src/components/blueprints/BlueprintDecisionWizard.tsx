@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Compass,
   RotateCcw,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { USE_CASES } from '../../data';
@@ -186,31 +185,31 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="atlas-fade fixed inset-0 z-50 bg-[#111110]/55 backdrop-blur-[3px] flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden"
+        className="w-full max-w-4xl max-h-[90vh] bg-white rounded-2xl shadow-[0_32px_80px_-20px_rgba(17,17,16,0.45)] border border-black/[0.1] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 bg-gradient-to-r from-indigo-50/70 to-white">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+        <div className="px-6 py-5 border-b border-black/[0.08] flex items-center justify-between gap-4 bg-[#FAFAF8]">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#121211] text-[#C9A86A] flex items-center justify-center shrink-0">
               <Compass className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
-                Guia Interativo de Decisão — Que Blueprint Escolher?
+              <div className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#8C8A82]">
+                Guia de Arquitetura
+              </div>
+              <h2 className="font-editorial text-2xl font-normal text-[#111110] leading-tight">
+                Que Blueprint escolher?
               </h2>
-              <p className="text-xs text-slate-500">
-                Responde a 3 critérios rápidos para descobrir os Blueprints mais indicados entre os {USE_CASES.length} disponíveis
-              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="p-2 rounded-xl text-[#8C8A82] hover:text-[#111110] hover:bg-black/[0.05] cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -219,8 +218,8 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
           {/* Step 1: Primary Goal */}
           <div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 mb-2.5">
-              1. Qual é o desafio principal da solução?
+            <div className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#8C8A82] mb-2.5">
+              01 · Qual é o desafio principal da solução?
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {GOALS.map((g) => {
@@ -230,16 +229,16 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
                     key={g.id}
                     type="button"
                     onClick={() => setSelectedGoalId(g.id)}
-                    className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                    className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
                       active
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                        : 'bg-slate-50 hover:bg-indigo-50/60 text-slate-800 border-slate-200'
+                        ? 'bg-[#121211] text-[#FAFAF8] border-[#121211] shadow-sm'
+                        : 'bg-[#FAFAF8] hover:bg-black/[0.03] text-[#111110] border-black/[0.08]'
                     }`}
                   >
-                    <div className="text-xs font-extrabold">{g.label}</div>
+                    <div className="text-xs font-semibold">{g.label}</div>
                     <div
-                      className={`text-[11px] mt-0.5 leading-snug ${
-                        active ? 'text-indigo-100' : 'text-slate-500'
+                      className={`text-[11px] mt-1 leading-snug ${
+                        active ? 'text-[#A8A69E]' : 'text-[#63625C]'
                       }`}
                     >
                       {g.subtitle}
@@ -251,10 +250,10 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
           </div>
 
           {/* Step 2 & 3: Style + Sector */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 mb-2">
-                2. Estilo técnico / prioridade principal?
+              <div className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#8C8A82] mb-2.5">
+                02 · Estilo técnico ou prioridade
               </div>
               <div className="space-y-1.5">
                 {PATTERNS.map((p) => {
@@ -264,15 +263,15 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
                       key={p.id}
                       type="button"
                       onClick={() => setSelectedPatternId(p.id)}
-                      className={`w-full text-left px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer flex items-center gap-2 ${
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer flex items-center gap-2.5 ${
                         active
-                          ? 'bg-indigo-50 text-indigo-900 border-indigo-400'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                          ? 'bg-[#121211] text-[#FAFAF8] border-[#121211]'
+                          : 'bg-white text-[#3F3E3A] border-black/[0.08] hover:bg-[#FAFAF8]'
                       }`}
                     >
                       <CheckCircle2
                         className={`w-4 h-4 shrink-0 ${
-                          active ? 'text-indigo-600' : 'text-slate-300'
+                          active ? 'text-[#C9A86A]' : 'text-black/15'
                         }`}
                       />
                       <span>{p.label}</span>
@@ -283,8 +282,8 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
             </div>
 
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 mb-2">
-                3. Setor / contexto de negócio?
+              <div className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#8C8A82] mb-2.5">
+                03 · Setor / contexto de negócio
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {SECTORS.map((s) => {
@@ -294,10 +293,10 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
                       key={s}
                       type="button"
                       onClick={() => setSelectedSector(s)}
-                      className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'bg-indigo-600 text-white border-indigo-600'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50'
+                          ? 'bg-[#111110] text-[#FAFAF8] border-[#111110]'
+                          : 'bg-[#FAFAF8] text-[#4A4944] border-black/[0.08] hover:border-black/[0.2]'
                       }`}
                     >
                       {s}
@@ -313,7 +312,7 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
                   setSelectedPatternId('any');
                   setSelectedSector('Todos');
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-700 cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#63625C] hover:text-[#111110] cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Repor critérios
@@ -322,10 +321,9 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
           </div>
 
           {/* Live Recommendations */}
-          <div className="pt-4 border-t border-slate-200">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-3 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-emerald-600" />
-              Blueprints Recomendados para este Cenário ({recommendations.length})
+          <div className="pt-5 border-t border-black/[0.08]">
+            <div className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#8C8A82] mb-3">
+              Blueprints Recomendados ({recommendations.length})
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {recommendations.map(({ bp, reasons }, idx) => (
@@ -336,31 +334,32 @@ export const BlueprintDecisionWizard: React.FC<BlueprintDecisionWizardProps> = (
                     onSelectBlueprint(bp.id);
                     onClose();
                   }}
-                  className="group text-left p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50/70 border border-slate-200 hover:border-indigo-400 transition-all cursor-pointer flex flex-col justify-between gap-2.5"
+                  className="group text-left p-4 rounded-2xl bg-[#FAFAF8] hover:bg-white border border-black/[0.08] hover:border-[#111110]/35 hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between gap-2.5"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-indigo-700">
-                        #{idx + 1} · {bp.folder}
+                    <div className="flex items-center justify-between gap-2 mb-1.5 font-mono text-[10px] text-[#8C8A82]">
+                      <span>
+                        0{idx + 1} · {bp.folder.toUpperCase()}
                       </span>
-                      <span className="text-[10.5px] font-semibold text-slate-400">
+                      <span>
                         {bp.options.length} {bp.options.length === 1 ? 'opção' : 'opções'}
                       </span>
                     </div>
-                    <h4 className="text-sm font-extrabold text-slate-900 group-hover:text-indigo-800 leading-snug">
+                    <h4 className="text-[14px] font-semibold text-[#111110] leading-snug">
                       {bp.title}
                     </h4>
-                    <p className="text-xs text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#63625C] mt-1 line-clamp-2 leading-relaxed">
                       {bp.summary}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
-                    <span className="text-[11px] font-semibold text-emerald-700 truncate">
+                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-black/[0.06]">
+                    <span className="text-[11px] font-mono text-[#7D5B1C] truncate">
                       {reasons[0] ?? 'Recomendado'}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-indigo-700 shrink-0">
-                      Abrir <ArrowRight className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#111110] shrink-0">
+                      Abrir{' '}
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </div>
                 </button>

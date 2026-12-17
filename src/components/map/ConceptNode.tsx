@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
-import { Plus, Link2 } from 'lucide-react';
+import { Bookmark, Check, Link2, Plus, RotateCcw } from 'lucide-react';
+import type { MasteryStatus } from '../../engine/learningRepository';
 import type { Concept, Domain } from '../../types/schema';
 import { ConceptIcon } from '../icons/ConceptIcon';
 
@@ -13,14 +14,16 @@ export interface ConceptNodeData extends Record<string, unknown> {
   connectionCount: number;
   hiddenNeighborCount?: number;
   layoutDirection: 'LR' | 'TB';
+  masteryStatus?: MasteryStatus;
+  isBookmarked?: boolean;
   onExpandNeighbors?: (conceptId: string) => void;
 }
 
 const PARADIGM_BADGE: Record<string, string> = {
-  Cloud: 'bg-violet-50 text-violet-700 border-violet-200',
-  'On-Prem': 'bg-slate-100 text-slate-700 border-slate-300',
-  Híbrido: 'bg-amber-50 text-amber-700 border-amber-200',
-  Agnóstico: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Cloud: 'bg-black/[0.035] text-[#4A4944] border-black/[0.08]',
+  'On-Prem': 'bg-black/[0.045] text-[#3F3E3A] border-black/[0.1]',
+  Híbrido: 'bg-[#C9A86A]/12 text-[#6B4E16] border-[#C9A86A]/30',
+  Agnóstico: 'bg-[#FAFAF8] text-[#63625C] border-black/[0.08]',
 };
 
 export const ConceptNode: React.FC<NodeProps> = memo(({ data }) => {
@@ -34,6 +37,8 @@ export const ConceptNode: React.FC<NodeProps> = memo(({ data }) => {
     connectionCount,
     hiddenNeighborCount = 0,
     layoutDirection,
+    masteryStatus = 'unexplored',
+    isBookmarked = false,
     onExpandNeighbors,
   } = nodeData;
 
@@ -41,68 +46,98 @@ export const ConceptNode: React.FC<NodeProps> = memo(({ data }) => {
 
   return (
     <div
-      className={`group relative w-[238px] rounded-xl bg-white border transition-all duration-150 select-none ${
+      className={`group relative w-[238px] rounded-xl bg-white border transition-all duration-200 select-none ${
         isSelected
-          ? 'border-indigo-500 ring-4 ring-indigo-500/15 shadow-lg scale-[1.02]'
+          ? 'border-[#111110] ring-4 ring-black/[0.08] shadow-[0_12px_28px_-10px_rgba(17,17,16,0.22)] scale-[1.02]'
           : isMatchedSearch
-          ? 'border-amber-400 ring-3 ring-amber-400/20 shadow-md'
-          : 'border-slate-200/90 hover:border-slate-300 shadow-sm hover:shadow-md'
-      } ${isDimmed ? 'opacity-35' : 'opacity-100'}`}
+          ? 'border-[#C9A86A] ring-3 ring-[#C9A86A]/20 shadow-md'
+          : 'border-black/[0.1] hover:border-black/[0.24] shadow-[0_2px_8px_rgba(17,17,16,0.03)] hover:shadow-[0_10px_24px_-10px_rgba(17,17,16,0.12)]'
+      } ${isDimmed ? 'opacity-30' : 'opacity-100'}`}
     >
-      {/* Colored domain accent top bar */}
+      {/* Whisper-thin domain accent hairline */}
       <div
-        className="h-1.5 w-full rounded-t-xl"
+        className="h-[3px] w-full rounded-t-xl"
         style={{ backgroundColor: domain.color }}
       />
+
+      {/* Mastery / Bookmark subtle indicator in top-right corner */}
+      {(masteryStatus !== 'unexplored' || isBookmarked) && (
+        <div className="absolute -top-2 -right-2 flex items-center gap-1 z-10">
+          {isBookmarked && (
+            <span
+              className="w-5 h-5 rounded-full bg-white border border-black/[0.12] shadow-xs flex items-center justify-center"
+              title="Guardado no Caderno de Projeto"
+            >
+              <Bookmark className="w-2.5 h-2.5 fill-[#C9A86A] text-[#C9A86A]" />
+            </span>
+          )}
+          {masteryStatus === 'mastered' && (
+            <span
+              className="w-5 h-5 rounded-full bg-[#111110] border border-white shadow-xs flex items-center justify-center"
+              title="Conceito Dominado"
+            >
+              <Check className="w-3 h-3 text-[#C9A86A]" />
+            </span>
+          )}
+          {masteryStatus === 'review' && (
+            <span
+              className="w-5 h-5 rounded-full bg-[#FBF6EB] border border-[#C9A86A]/60 shadow-xs flex items-center justify-center"
+              title="Marcado para Rever"
+            >
+              <RotateCcw className="w-2.5 h-2.5 text-[#8A6218]" />
+            </span>
+          )}
+        </div>
+      )}
 
       <Handle
         type="target"
         position={isHorizontal ? Position.Left : Position.Top}
-        className="!w-2.5 !h-2.5 !bg-white !border-2 !border-slate-400"
+        className="!w-2.5 !h-2.5 !bg-white !border-2 !border-[#8C8A82]"
       />
 
       <div className="p-3">
         <div className="flex items-start gap-2.5">
           <div
-            className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border"
+            className="w-8.5 h-8.5 rounded-lg flex items-center justify-center shrink-0 border"
             style={{
-              backgroundColor: `${domain.color}14`,
-              borderColor: `${domain.color}30`,
+              backgroundColor: `${domain.color}10`,
+              borderColor: `${domain.color}28`,
               color: domain.color,
             }}
           >
-            <ConceptIcon name={concept.icon} className="w-4.5 h-4.5" />
+            <ConceptIcon name={concept.icon} className="w-4 h-4" />
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1">
               <span
-                className="text-[10px] font-semibold uppercase tracking-wider truncate"
+                className="text-[9.5px] font-mono font-medium uppercase tracking-[0.08em] truncate"
                 style={{ color: domain.color }}
               >
                 {domain.shortName}
               </span>
               <span
-                className={`text-[9.5px] font-medium px-1.5 py-0.5 rounded border leading-none shrink-0 ${
-                  PARADIGM_BADGE[concept.paradigm] ?? 'bg-slate-50 text-slate-600 border-slate-200'
+                className={`text-[9px] font-mono px-1.5 py-0.5 rounded border leading-none shrink-0 ${
+                  PARADIGM_BADGE[concept.paradigm] ?? 'bg-[#FAFAF8] text-[#63625C] border-black/[0.08]'
                 }`}
               >
                 {concept.paradigm}
               </span>
             </div>
 
-            <h4 className="text-[13px] font-bold text-slate-900 leading-tight mt-0.5 truncate">
+            <h4 className="text-[13px] font-semibold tracking-[-0.01em] text-[#111110] leading-tight mt-0.5 truncate">
               {concept.shortName}
             </h4>
           </div>
         </div>
 
-        <p className="text-[11px] text-slate-500 leading-snug mt-2 line-clamp-2">
+        <p className="text-[11px] text-[#63625C] leading-snug mt-2 line-clamp-2">
           {concept.oneLiner}
         </p>
 
-        <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100">
-          <span className="inline-flex items-center gap-1 text-[10.5px] text-slate-400 font-medium">
+        <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-black/[0.06]">
+          <span className="inline-flex items-center gap-1 text-[10px] font-mono text-[#8C8A82]">
             <Link2 className="w-3 h-3" />
             {connectionCount} {connectionCount === 1 ? 'ligação' : 'ligações'}
           </span>
@@ -114,14 +149,14 @@ export const ConceptNode: React.FC<NodeProps> = memo(({ data }) => {
                 e.stopPropagation();
                 onExpandNeighbors(concept.id);
               }}
-              className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-[#111110] text-[#FAFAF8] hover:bg-[#262624] transition-colors cursor-pointer"
               title="Expandir conceitos relacionados no mapa"
             >
-              <Plus className="w-3 h-3" />
+              <Plus className="w-2.5 h-2.5 text-[#C9A86A]" />
               +{hiddenNeighborCount} drill-down
             </button>
           ) : (
-            <span className="text-[10px] font-medium text-slate-400">
+            <span className="text-[10px] font-mono text-[#9A9890]">
               {concept.level}
             </span>
           )}
@@ -131,7 +166,7 @@ export const ConceptNode: React.FC<NodeProps> = memo(({ data }) => {
       <Handle
         type="source"
         position={isHorizontal ? Position.Right : Position.Bottom}
-        className="!w-2.5 !h-2.5 !bg-white !border-2 !border-slate-400"
+        className="!w-2.5 !h-2.5 !bg-white !border-2 !border-[#8C8A82]"
       />
     </div>
   );

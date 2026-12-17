@@ -1,0 +1,63 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  LEARNING_UPDATED_EVENT,
+  LearningRepository,
+  type LearningState,
+  type MasteryStatus,
+} from '../engine/learningRepository';
+
+export function useLearningState() {
+  const [state, setState] = useState<LearningState>(() => LearningRepository.getState());
+
+  useEffect(() => {
+    const sync = () => setState(LearningRepository.getState());
+    window.addEventListener(LEARNING_UPDATED_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(LEARNING_UPDATED_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const getMastery = useCallback(
+    (conceptId: string): MasteryStatus => state.conceptMastery[conceptId] ?? 'unexplored',
+    [state.conceptMastery]
+  );
+
+  const isConceptBookmarked = useCallback(
+    (conceptId: string): boolean => state.bookmarkedConceptIds.includes(conceptId),
+    [state.bookmarkedConceptIds]
+  );
+
+  const isBlueprintBookmarked = useCallback(
+    (blueprintId: string): boolean => state.bookmarkedBlueprintIds.includes(blueprintId),
+    [state.bookmarkedBlueprintIds]
+  );
+
+  const setConceptMastery = useCallback((conceptId: string, status: MasteryStatus) => {
+    setState(LearningRepository.setConceptMastery(conceptId, status));
+  }, []);
+
+  const toggleConceptBookmark = useCallback((conceptId: string) => {
+    setState(LearningRepository.toggleConceptBookmark(conceptId));
+  }, []);
+
+  const toggleBlueprintBookmark = useCallback((blueprintId: string) => {
+    setState(LearningRepository.toggleBlueprintBookmark(blueprintId));
+  }, []);
+
+  const recordSessionResult = useCallback((correct: number, answered: number) => {
+    setState(LearningRepository.recordSessionResult(correct, answered));
+  }, []);
+
+  return {
+    state,
+    getMastery,
+    isConceptBookmarked,
+    isBlueprintBookmarked,
+    setConceptMastery,
+    toggleConceptBookmark,
+    toggleBlueprintBookmark,
+    recordSessionResult,
+  };
+}

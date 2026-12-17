@@ -54,7 +54,7 @@ export const CustomRelationEdge: React.FC<EdgeProps> = ({
   const finalY = edgeData?.adjustedLabelY ?? rawLabelY;
   const distMoved = Math.hypot(finalX - rawLabelX, finalY - rawLabelY);
 
-  const activeColor = isSelected ? '#4F46E5' : isHighlighted ? '#4F46E5' : color;
+  const activeColor = isSelected ? '#111110' : isHighlighted ? '#111110' : color;
 
   return (
     <>
@@ -105,18 +105,18 @@ export const CustomRelationEdge: React.FC<EdgeProps> = ({
                 edgeData?.onSelectRelation?.(relation.id);
               }}
               title="Clica para explorar esta relação / mecanismo"
-              className={`max-w-[162px] text-center leading-tight px-2.5 py-1 rounded-lg border text-[10.5px] font-semibold transition-all cursor-pointer shadow-xs ${
+              className={`max-w-[162px] text-center leading-tight px-2.5 py-1 rounded-lg border text-[10.5px] font-medium transition-all duration-200 cursor-pointer shadow-[0_1px_4px_rgba(17,17,16,0.06)] ${
                 isSelected
-                  ? 'bg-indigo-600 text-white border-indigo-700 ring-4 ring-indigo-500/20 scale-105 shadow-md'
+                  ? 'bg-[#111110] text-[#FAFAF8] border-[#111110] ring-4 ring-black/[0.1] scale-105 shadow-md'
                   : isHighlighted
-                  ? 'bg-indigo-50 text-indigo-900 border-indigo-400 hover:bg-indigo-100'
-                  : 'bg-white/98 text-slate-700 border-slate-300/90 hover:border-indigo-400 hover:bg-indigo-50/90 hover:text-indigo-900 hover:scale-105'
+                  ? 'bg-[#FAFAF8] text-[#111110] border-[#111110]/45 hover:bg-white'
+                  : 'bg-white/98 text-[#3F3E3A] border-black/[0.12] hover:border-[#111110]/40 hover:bg-white hover:text-[#111110] hover:scale-105'
               } ${isDimmed ? 'opacity-20 hover:opacity-100' : 'opacity-100'}`}
             >
               <span className="inline-flex items-center gap-1.5">
                 <span
                   className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: isSelected ? '#FFFFFF' : activeColor }}
+                  style={{ backgroundColor: isSelected ? '#C9A86A' : activeColor }}
                 />
                 <span className="line-clamp-2">{relation.label}</span>
               </span>

@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react';
 import { ACRONYMS, ALL_CONCEPTS, RELATIONS, SUBMAPS, USE_CASES } from '../../data';
+import { useLearningState } from '../../hooks/useLearningState';
 
-export type TopicDestinationTab = 'maps' | 'explorer' | 'acronyms' | 'usecases';
+export type TopicDestinationTab = 'maps' | 'explorer' | 'acronyms' | 'usecases' | 'memory';
 
 interface MindAtlasHomeViewProps {
   onEnterITTopic: (tab?: TopicDestinationTab, submapId?: string) => void;
@@ -253,6 +254,14 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
 }) => {
   const [heroQuery, setHeroQuery] = useState('');
   const [hoveredPillar, setHoveredPillar] = useState<number | null>(null);
+  const { state: learningState } = useLearningState();
+
+  const masteredCount = ALL_CONCEPTS.filter(
+    (c) => learningState.conceptMastery[c.id] === 'mastered'
+  ).length;
+  const reviewCount = ALL_CONCEPTS.filter(
+    (c) => learningState.conceptMastery[c.id] === 'review'
+  ).length;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -433,6 +442,20 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                   >
                     <span>Explorar os {USE_CASES.length} Blueprints</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onEnterITTopic('memory')}
+                    className="group inline-flex items-center gap-1.5 text-[12.5px] font-mono text-[#A8A69E] hover:text-[#FAFAF8] transition-colors duration-200 cursor-pointer"
+                  >
+                    <span>
+                      Memória Ativa
+                      {masteredCount > 0 || reviewCount > 0
+                        ? ` · ${masteredCount}/${ALL_CONCEPTS.length}`
+                        : ''}
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
                   </button>
                 </div>
               </div>

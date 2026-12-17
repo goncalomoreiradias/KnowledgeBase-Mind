@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookA,
+  Brain,
   Briefcase,
   Check,
   ChevronDown,
@@ -24,9 +25,11 @@ import {
 import { BrandMark } from './components/icons/BrandMark';
 import { ConceptIcon } from './components/icons/ConceptIcon';
 import { KnowledgeMapCanvas } from './components/map/KnowledgeMapCanvas';
+import { ActiveMemoryView } from './components/memory/ActiveMemoryView';
 import { RoadmapAuthModal } from './components/modals/RoadmapAuthModal';
 import { CommandSearchModal } from './components/search/CommandSearchModal';
 import { UseCasesStudioView } from './components/usecases/UseCasesStudioView';
+import { useLearningState } from './hooks/useLearningState';
 import type { Concept } from './types/schema';
 
 type AppScreen = 'home' | 'topic';
@@ -60,6 +63,14 @@ export function App() {
   // Modals
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
+
+  // Personal Active Memory / Mastery telemetry
+  const { state: learningState } = useLearningState();
+  const reviewBadgeCount = useMemo(
+    () =>
+      Object.values(learningState.conceptMastery).filter((s) => s === 'review').length,
+    [learningState.conceptMastery]
+  );
 
   // Global Ctrl+K / Cmd+K shortcut for instant search
   useEffect(() => {
@@ -335,6 +346,30 @@ export function App() {
               <Briefcase className="w-3.5 h-3.5" />
               <span>Blueprints</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('memory')}
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
+                activeTab === 'memory'
+                  ? 'bg-[#121211] text-[#FAFAF8] shadow-[0_1px_3px_rgba(17,17,16,0.18)]'
+                  : 'text-[#63625C] hover:text-[#111110]'
+              }`}
+            >
+              <Brain className={`w-3.5 h-3.5 ${activeTab === 'memory' ? 'text-[#C9A86A]' : ''}`} />
+              <span>Memória</span>
+              {reviewBadgeCount > 0 && (
+                <span
+                  className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                    activeTab === 'memory'
+                      ? 'bg-white/15 text-[#C9A86A]'
+                      : 'bg-[#C9A86A]/20 text-[#7D5B1C]'
+                  }`}
+                >
+                  {reviewBadgeCount}
+                </span>
+              )}
+            </button>
           </nav>
         )}
 
@@ -379,18 +414,25 @@ export function App() {
           {activeTab === 'maps' && (
             <div className="flex-1 flex min-w-0 h-full overflow-hidden">
               {/* Left Sub-Map Rail */}
-              <aside className="w-64 xl:w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 hidden md:flex">
-                <div className="px-4 py-3 border-b border-slate-100">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <aside className="w-64 xl:w-72 bg-white border-r border-black/[0.08] flex flex-col shrink-0 hidden md:flex">
+                <div className="px-4 py-3.5 border-b border-black/[0.07] bg-[#FAFAF8]/70">
+                  <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8A82]">
                     Sub-Mapas · {activeUniverse.shortName} ({SUBMAPS.length})
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    Do chip de silício à Cloud, Mobile, IA, Dados e Siglas SA
+                  <p className="text-[11px] text-[#63625C] mt-0.5">
+                    Do chip de silício à Cloud, EIP, IA e Dados
                   </p>
                 </div>
-                <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5">
+                <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
                   {SUBMAPS.map((sm) => {
                     const isActive = sm.id === activeSubmap.id;
+                    const smMastered = sm.conceptIds.filter(
+                      (id) => learningState.conceptMastery[id] === 'mastered'
+                    ).length;
+                    const smPct =
+                      sm.conceptIds.length > 0
+                        ? Math.round((smMastered / sm.conceptIds.length) * 100)
+                        : 0;
                     return (
                       <button
                         key={sm.id}
@@ -400,18 +442,20 @@ export function App() {
                           setSelectedConceptId(null);
                           setSelectedRelationId(null);
                         }}
-                        className={`w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                        className={`w-full text-left p-2.5 rounded-xl border transition-all duration-150 cursor-pointer ${
                           isActive
-                            ? 'bg-indigo-50/90 border-indigo-300 shadow-xs'
-                            : 'bg-white border-transparent hover:bg-slate-50 hover:border-slate-200'
+                            ? 'bg-[#121211] text-[#FAFAF8] border-[#121211] shadow-xs'
+                            : 'bg-white border-transparent hover:bg-[#FAFAF8] hover:border-black/[0.08]'
                         }`}
                       >
                         <div className="flex items-start gap-2.5">
                           <div
                             className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5"
                             style={{
-                              backgroundColor: `${sm.accentColor}16`,
-                              color: sm.accentColor,
+                              backgroundColor: isActive
+                                ? 'rgba(255,255,255,0.08)'
+                                : `${sm.accentColor}12`,
+                              color: isActive ? '#C9A86A' : sm.accentColor,
                             }}
                           >
                             <ConceptIcon name={sm.icon} className="w-4 h-4" />
@@ -419,21 +463,54 @@ export function App() {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-1">
                               <span
-                                className={`text-xs font-extrabold truncate ${
-                                  isActive ? 'text-indigo-950' : 'text-slate-800'
+                                className={`text-xs font-semibold truncate ${
+                                  isActive ? 'text-[#FAFAF8]' : 'text-[#111110]'
                                 }`}
                               >
                                 {sm.shortTitle}
                               </span>
-                              {sm.badge && (
-                                <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-600 shrink-0">
+                              {smMastered > 0 ? (
+                                <span
+                                  className={`text-[9.5px] font-mono shrink-0 ${
+                                    isActive ? 'text-[#C9A86A]' : 'text-[#63625C]'
+                                  }`}
+                                >
+                                  {smMastered}/{sm.conceptIds.length}
+                                </span>
+                              ) : sm.badge ? (
+                                <span
+                                  className={`text-[9px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                                    isActive
+                                      ? 'bg-white/10 text-[#C9A86A]'
+                                      : 'bg-[#FAFAF8] border border-black/[0.08] text-[#8C8A82]'
+                                  }`}
+                                >
                                   {sm.badge}
                                 </span>
-                              )}
+                              ) : null}
                             </div>
-                            <p className="text-[11px] text-slate-500 leading-snug mt-0.5 line-clamp-2">
+                            <p
+                              className={`text-[11px] leading-snug mt-0.5 line-clamp-2 ${
+                                isActive ? 'text-[#A8A69E]' : 'text-[#63625C]'
+                              }`}
+                            >
                               {sm.subtitle}
                             </p>
+                            {smPct > 0 && (
+                              <div
+                                className={`h-[2px] w-full rounded-full mt-2 overflow-hidden ${
+                                  isActive ? 'bg-white/15' : 'bg-black/[0.06]'
+                                }`}
+                              >
+                                <div
+                                  className="h-full rounded-full transition-all duration-300"
+                                  style={{
+                                    width: `${smPct}%`,
+                                    backgroundColor: isActive ? '#C9A86A' : '#111110',
+                                  }}
+                                />
+                              </div>
+                            )}
                           </div>
                         </div>
                       </button>
@@ -444,7 +521,7 @@ export function App() {
 
               {/* Mobile Sub-Map Selector Bar + Map Canvas */}
               <div className="flex-1 flex flex-col min-w-0 h-full">
-                <div className="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
+                <div className="md:hidden bg-white border-b border-black/[0.08] px-3 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
                   {SUBMAPS.map((sm) => (
                     <button
                       key={sm.id}
@@ -454,10 +531,10 @@ export function App() {
                         setSelectedConceptId(null);
                         setSelectedRelationId(null);
                       }}
-                      className={`text-xs font-semibold px-3 py-1.5 rounded-lg border shrink-0 cursor-pointer ${
+                      className={`text-xs font-medium px-3 py-1.5 rounded-lg border shrink-0 cursor-pointer ${
                         sm.id === activeSubmap.id
-                          ? 'bg-indigo-600 text-white border-indigo-600'
-                          : 'bg-slate-50 text-slate-700 border-slate-200'
+                          ? 'bg-[#121211] text-[#FAFAF8] border-[#121211]'
+                          : 'bg-[#FAFAF8] text-[#4A4944] border-black/[0.08]'
                       }`}
                     >
                       {sm.shortTitle}
@@ -477,17 +554,17 @@ export function App() {
                     onSelectRelation={handleSelectRelation}
                     mapKey={`submap-${activeSubmap.id}`}
                     headerOverlay={
-                      <div className="bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-4 py-2.5 shadow-sm max-w-lg">
+                      <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl px-4 py-2.5 shadow-[0_4px_16px_rgba(17,17,16,0.06)] max-w-lg">
                         <div className="flex items-center gap-2">
                           <span
-                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            className="w-2 h-2 rounded-full shrink-0"
                             style={{ backgroundColor: activeSubmap.accentColor }}
                           />
-                          <h1 className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                          <h1 className="font-editorial text-[16px] sm:text-[18px] font-normal text-[#111110] truncate">
                             {activeSubmap.title}
                           </h1>
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5 leading-snug line-clamp-2">
+                        <p className="text-[11px] text-[#63625C] mt-0.5 leading-snug line-clamp-2">
                           {activeSubmap.description}
                         </p>
                       </div>
@@ -524,12 +601,25 @@ export function App() {
             />
           )}
 
-          {/* TAB 4: USE CASES & REAL SOLUTIONS STUDIO */}
+          {/* TAB 4: BLUEPRINTS STUDIO */}
           {activeTab === 'usecases' && (
             <UseCasesStudioView
               activeUseCaseId={activeUseCaseId}
               onChangeUseCaseId={setActiveUseCaseId}
               onSelectConcept={handleSelectConcept}
+            />
+          )}
+
+          {/* TAB 5: ACTIVE MEMORY, MASTERY & PROJECT BOOKMARKS */}
+          {activeTab === 'memory' && (
+            <ActiveMemoryView
+              onSelectConcept={handleSelectConcept}
+              onOpenDeepDive={(c) => setDeepDiveConcept(c)}
+              onOpenSubmap={(submapId) => handleEnterITTopic('maps', submapId)}
+              onOpenBlueprint={(bpId) => {
+                setActiveUseCaseId(bpId);
+                setActiveTab('usecases');
+              }}
             />
           )}
 

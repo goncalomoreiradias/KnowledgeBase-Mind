@@ -58,15 +58,15 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-start justify-center pt-16 sm:pt-24 px-4"
+      className="atlas-fade fixed inset-0 z-50 bg-[#111110]/50 backdrop-blur-[3px] flex items-start justify-center pt-16 sm:pt-24 px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[75vh]"
+        className="w-full max-w-2xl bg-white rounded-2xl shadow-[0_32px_80px_-20px_rgba(17,17,16,0.45)] border border-black/[0.1] overflow-hidden flex flex-col max-h-[75vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200">
-          <Search className="w-5 h-5 text-indigo-600 shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-black/[0.08]">
+          <Search className="w-4.5 h-4.5 text-[#8C8A82] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -79,12 +79,12 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
               }
             }}
             placeholder='Pesquisar conceitos, siglas ou serviços Cloud (ex: "GKE", "AKS", "Bases de dados", "ODL", "Model Armor")...'
-            className="flex-1 text-sm text-slate-900 placeholder:text-slate-400 outline-none bg-transparent"
+            className="flex-1 text-sm text-[#111110] placeholder:text-[#9A9890] outline-none bg-transparent"
           />
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="p-1 rounded-lg text-[#8C8A82] hover:text-[#111110] hover:bg-black/[0.05] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -98,15 +98,15 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
                 onSearchQueryInMindMap(query.trim());
                 onClose();
               }}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-900 transition-colors cursor-pointer"
+              className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#121211] hover:bg-[#262624] text-[#FAFAF8] transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
-                <GitFork className="w-4 h-4 text-indigo-600" />
-                <span className="text-xs font-bold">
+                <GitFork className="w-4 h-4 text-[#C9A86A]" />
+                <span className="text-xs font-medium">
                   Gerar Mind-Map Relacional para "{query.trim()}" ({results.items.length} resultados)
                 </span>
               </div>
-              <ArrowRight className="w-4 h-4 text-indigo-600" />
+              <ArrowRight className="w-4 h-4 text-[#C9A86A]" />
             </button>
           )}
 
