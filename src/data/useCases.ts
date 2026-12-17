@@ -1,7 +1,9 @@
 import type { UseCase } from '../types/schema';
 import { CROSS_INDUSTRY_BLUEPRINTS } from './blueprintsCrossIndustry';
+import { EXCELLENCE_BLUEPRINTS } from './blueprintsExcellence';
 import { EXPANSION_BLUEPRINTS_A } from './blueprintsExpansionA';
 import { EXPANSION_BLUEPRINTS_B } from './blueprintsExpansionB';
+import { INTEGRATION_BLUEPRINTS } from './blueprintsIntegration';
 
 const CORE_BLUEPRINTS: UseCase[] = [
   {
@@ -1461,6 +1463,9 @@ const CORE_BLUEPRINTS: UseCase[] = [
 ];
 
 export const USE_CASES: UseCase[] = [
+  // Integração de Sistemas (6 — Pura & Dura!)
+  ...INTEGRATION_BLUEPRINTS,
+
   // Dados & Modernização (5)
   CORE_BLUEPRINTS[0], // Mainframe / Legacy → Cloud (CDC → ODL / EDL)
   CORE_BLUEPRINTS[1], // ODL → EDL (Lakehouse) → ADL + Governação
@@ -1468,22 +1473,26 @@ export const USE_CASES: UseCase[] = [
   EXPANSION_BLUEPRINTS_A[0], // Strangler Fig (Modernização Monólitos)
   EXPANSION_BLUEPRINTS_A[1], // Data Mesh & Data Products Federados
 
-  // Segurança, Cloud & IA (6)
+  // Segurança, Cloud & IA (7)
   CROSS_INDUSTRY_BLUEPRINTS[0], // Landing Zone & Zero Trust
   CORE_BLUEPRINTS[2], // Defesa em Profundidade + Model Armor
+  EXCELLENCE_BLUEPRINTS[1], // PKI, Certificados & Workload Identity
   CORE_BLUEPRINTS[5], // IA Generativa & Agentes (API vs Open-Weight)
   EXPANSION_BLUEPRINTS_A[2], // CIAM, Passkeys & SCA
   EXPANSION_BLUEPRINTS_A[3], // Platform Engineering, GitOps & DevSecOps
   EXPANSION_BLUEPRINTS_A[4], // ML Preditivo & Feature Store
 
-  // Resiliência & Pagamentos (4)
+  // Resiliência & Pagamentos (5)
   CROSS_INDUSTRY_BLUEPRINTS[1], // Multi-Região HA & DR (RTO/RPO = 0)
+  EXCELLENCE_BLUEPRINTS[0], // Cyber Recovery & Ransomware (WORM)
   CROSS_INDUSTRY_BLUEPRINTS[2], // Pagamentos em Tempo Real & Anti-Fraude
   EXPANSION_BLUEPRINTS_A[5], // Open Banking & API Economy
   EXPANSION_BLUEPRINTS_B[0], // Observabilidade SRE + SIEM/SOC
 
-  // Apps, Mobile & Escala (5)
+  // Apps, Mobile & Escala (7)
   CORE_BLUEPRINTS[4], // App Móvel: iOS vs Android
+  EXCELLENCE_BLUEPRINTS[3], // Frontend à Escala, Design System & Micro-Frontends
+  EXCELLENCE_BLUEPRINTS[2], // QA, Contract Testing, Carga k6 & Chaos
   CROSS_INDUSTRY_BLUEPRINTS[3], // Alta Escala E-Commerce & Picos 20x
   EXPANSION_BLUEPRINTS_B[1], // Notificações Omnicanal & Chat Real-Time
   EXPANSION_BLUEPRINTS_B[2], // Pesquisa Híbrida (Lexical + Vetores)

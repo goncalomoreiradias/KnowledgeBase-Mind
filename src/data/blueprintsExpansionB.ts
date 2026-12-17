@@ -360,7 +360,7 @@ export const EXPANSION_BLUEPRINTS_B: UseCase[] = [
         pros: [
           'Custo marginal quase zero por novo cliente registado.',
           'Atualizações de software e schema aplicadas uma única vez para todos os clientes.',
-          'Row-Level Security (RLS) impede vazamentos entre clientes mesmo perante bugs de código.',
+          'Row-Level Security (RLS) impede fugas de dados entre clientes mesmo perante bugs de código.',
         ],
         cons: [
           'Grandes clientes muito regulados podem exigir opção adicional de base de dados isolada (Silo) ou chave CMEK dedicada.',

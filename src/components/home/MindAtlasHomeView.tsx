@@ -26,9 +26,15 @@ interface MindAtlasHomeViewProps {
 
 const FEATURED_SHORTCUTS = [
   {
+    submapId: 'eip-integration',
+    title: 'Padrões de Integração (EIP)',
+    desc: 'REST/gRPC, Circuit Breaker, Filas MQ vs Kafka, Saga/Outbox, MFT/EDI & iPaaS',
+    accent: '#4F46E5',
+  },
+  {
     submapId: 'sa-acronyms-core',
     title: 'Kit Solution Architect',
-    desc: 'SLA/RTO/RPO, NFR/ADR, FinOps/TCO, VPC/DMZ, SSO/JWT e DORA',
+    desc: 'SLA/RTO/RPO, NFR/ADR, FinOps/TCO, AWS/GCP/Azure, VPC/DMZ & DORA',
     accent: '#4338CA',
   },
   {

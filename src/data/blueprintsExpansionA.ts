@@ -392,7 +392,7 @@ export const EXPANSION_BLUEPRINTS_A: UseCase[] = [
     title: 'Engenharia de Plataforma (IDP), GitOps (ArgoCD) & DevSecOps (Golden Paths)',
     shortTitle: 'Platform Eng, GitOps & DevSecOps',
     summary:
-      'Como permitir que dezenas de equipas lancem código em produção todos os dias com segurança bancária embutida (Shift-Left Security), deploys declarativos GitOps e zero configurações manuais.',
+      'Como permitir que dezenas de equipas lancem código em produção todos os dias com segurança bancária integrada (Shift-Left Security), deploys declarativos GitOps e zero configurações manuais.',
     businessContext:
       'Equipas que demoram 3 semanas a pedir um servidor ou a passar numa revisão manual de segurança perdem agilidade. A Engenharia de Plataforma fornece "Golden Paths" (caminhos dourados) pré-aprovados onde o caminho mais rápido para o developer é automaticamente o caminho mais seguro!',
     sectors: ['SaaS & Tech', 'Banca & Finanças', 'Telecom & Media', 'Retalho & E-Commerce', 'Seguros'],

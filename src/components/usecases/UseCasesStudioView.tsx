@@ -6,9 +6,11 @@ import {
   Award,
   BookOpen,
   Building2,
+  Check,
   CheckCircle2,
   Clock,
   Compass,
+  Download,
   FolderOpen,
   FolderPlus,
   Gauge,
@@ -19,6 +21,7 @@ import {
   Scale,
   Search,
   ShieldCheck,
+  Sparkles,
   Trash2,
   X,
   XCircle,
@@ -32,6 +35,7 @@ import type {
   UseCase,
   UserIdeaNote,
 } from '../../types/schema';
+import { BlueprintDecisionWizard } from '../blueprints/BlueprintDecisionWizard';
 import { RichText } from '../common/RichText';
 import { VendorLogo } from '../icons/VendorLogo';
 
@@ -85,6 +89,8 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
   const [bpSearch, setBpSearch] = useState('');
   const [selectedOptionIdx, setSelectedOptionIdx] = useState(0);
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [adrExportedFeedback, setAdrExportedFeedback] = useState(false);
 
   // New note form state
   const [noteTitle, setNoteTitle] = useState('');
@@ -138,6 +144,78 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
     onChangeUseCaseId(id);
     setSelectedOptionIdx(0);
     setSelectedStepId(null);
+  };
+
+  const handleExportAdrMarkdown = () => {
+    if (!activeUseCase || !activeOption) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const mdLines: string[] = [
+      `# ADR — ${activeUseCase.title}`,
+      ``,
+      `- **Data:** ${today}`,
+      `- **Categoria Blueprint:** ${activeUseCase.folder}`,
+      `- **Setores Aplicáveis:** ${activeUseCase.sectors.join(', ')}`,
+      `- **Opção Arquitetural Selecionada:** ${activeOption.name}`,
+      `- **Latência:** ${activeOption.latency} | **Custo:** ${activeOption.costProfile} | **Complexidade:** ${activeOption.complexity}`,
+      ``,
+      `## 1. Contexto & Problema`,
+      activeUseCase.summary,
+      ``,
+      activeUseCase.businessContext,
+      ``,
+      `## 2. NFRs & Metas de Referência`,
+      ...activeUseCase.targetNfrs.map((n) => `- ${n}`),
+      ``,
+      `## 3. Princípios Basilares`,
+      ...activeUseCase.principles.map((p, i) => `${i + 1}. ${p}`),
+      ``,
+      `## 4. Decisão Arquitetural (${activeOption.name})`,
+      `**Recomendado para:** ${activeOption.recommendedFor}`,
+      ``,
+      `### Etapas do Fluxo`,
+      ...activeOption.steps.map(
+        (s) =>
+          `${s.order}. **${s.title}** (${s.productName}${
+            s.protocolOrMechanism ? ` · ${s.protocolOrMechanism}` : ''
+          }) — ${s.description}`
+      ),
+      ``,
+      `### Vantagens`,
+      ...activeOption.pros.map((p) => `- ✅ ${p}`),
+      ``,
+      `### Trade-offs & Consequências`,
+      ...activeOption.cons.map((c) => `- ⚠️ ${c}`),
+      ``,
+      `## 5. Provas Reais na Indústria`,
+      ...activeUseCase.realWorldProofs.map(
+        (pr) => `- **${pr.reference}** (${pr.sector}): ${pr.outcome}`
+      ),
+      ``,
+      `## 6. Anti-Padrões a Evitar`,
+      ...activeUseCase.antiPatterns.map((ap) => `- ❌ ${ap}`),
+    ];
+
+    if (activeNotes.length > 0) {
+      mdLines.push(``, `## 7. Notas, Dúvidas & Decisões da Equipa`);
+      for (const n of activeNotes) {
+        mdLines.push(`- **[${n.kind}] ${n.title}:** ${n.content}`);
+      }
+    }
+
+    mdLines.push(``, `---`, `*Gerado a partir do MindAtlas — Base de Conhecimento Visual de Arquitetura*`);
+
+    const content = mdLines.join('\n');
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ADR-${activeUseCase.id}-${today}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    navigator.clipboard?.writeText(content).catch(() => {});
+    setAdrExportedFeedback(true);
+    setTimeout(() => setAdrExportedFeedback(false), 2600);
   };
 
   const handleAddNote = (e: React.FormEvent) => {
@@ -207,6 +285,16 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
               <FolderPlus className="w-4 h-4" />
             </button>
           </div>
+
+          {/* Interactive Decision Wizard CTA */}
+          <button
+            type="button"
+            onClick={() => setIsWizardOpen(true)}
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Guia de Decisão: Qual escolher?
+          </button>
 
           {/* Instant Search inside Blueprints */}
           <div className="relative">
@@ -385,14 +473,39 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
               {/* Title, Sectors, NFRs & Context */}
               <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
-                      Blueprint · {activeUseCase.folder}
-                    </span>
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      {activeUseCase.options.length}{' '}
-                      {activeUseCase.options.length === 1 ? 'Arquitetura de Referência' : 'Opções Comparáveis'}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800">
+                        Blueprint · {activeUseCase.folder}
+                      </span>
+                      <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        {activeUseCase.options.length}{' '}
+                        {activeUseCase.options.length === 1 ? 'Arquitetura de Referência' : 'Opções Comparáveis'}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleExportAdrMarkdown}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
+                        adrExportedFeedback
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 border-slate-200 hover:border-indigo-300'
+                      }`}
+                      title="Descarrega e copia um documento ADR em Markdown pronto para Confluence, Notion ou Git"
+                    >
+                      {adrExportedFeedback ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          ADR Exportado & Copiado!
+                        </>
+                      ) : (
+                        <>
+                          <Download className="w-3.5 h-3.5 text-indigo-600" />
+                          Exportar ADR (.md)
+                        </>
+                      )}
+                    </button>
                   </div>
                   <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">
                     {activeUseCase.title}
@@ -912,6 +1025,13 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
           </div>
         </div>
       </main>
+
+      {/* Interactive Blueprint Decision Wizard Modal */}
+      <BlueprintDecisionWizard
+        isOpen={isWizardOpen}
+        onClose={() => setIsWizardOpen(false)}
+        onSelectBlueprint={(id) => handleSelectUseCase(id)}
+      />
     </div>
   );
 };

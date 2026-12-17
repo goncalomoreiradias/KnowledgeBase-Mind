@@ -283,6 +283,7 @@ export interface BlueprintProof {
 export interface UseCase {
   id: string;
   folder:
+    | 'Integração de Sistemas'
     | 'Dados & Modernização'
     | 'Segurança, Cloud & IA'
     | 'Resiliência & Pagamentos'
