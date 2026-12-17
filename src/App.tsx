@@ -4,13 +4,11 @@ import {
   Briefcase,
   Check,
   ChevronDown,
-  Compass,
   GitFork,
   Home,
   Layers,
   Map as MapIcon,
   Search,
-  Sparkles,
   UserCircle2,
 } from 'lucide-react';
 import { knowledgeGraph, SUBMAPS, UNIVERSES, USE_CASES } from './data';
@@ -23,6 +21,7 @@ import {
   MindAtlasHomeView,
   type TopicDestinationTab,
 } from './components/home/MindAtlasHomeView';
+import { BrandMark } from './components/icons/BrandMark';
 import { ConceptIcon } from './components/icons/ConceptIcon';
 import { KnowledgeMapCanvas } from './components/map/KnowledgeMapCanvas';
 import { RoadmapAuthModal } from './components/modals/RoadmapAuthModal';
@@ -181,63 +180,64 @@ export function App() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#F8FAFC] text-slate-900">
+    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#FAFAF8] text-[#111110]">
       {/* Top Global Navigation Header */}
-      <header className="h-14 bg-white border-b border-slate-200 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0 z-30">
-        {/* Brand (click returns to MindAtlas Initial Topics Menu!) + Topic Switcher */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+      <header
+        className={`h-14 px-4 sm:px-7 flex items-center justify-between gap-3 shrink-0 z-30 transition-colors duration-300 ${
+          screen === 'home'
+            ? 'bg-[#FAFAF8]/85 backdrop-blur-md border-b border-black/[0.06]'
+            : 'bg-white/95 backdrop-blur-md border-b border-black/[0.08]'
+        }`}
+      >
+        {/* Brand (click returns to MindAtlas Home) + Topic Switcher */}
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={handleGoHome}
-            className="flex items-center gap-2 text-left hover:opacity-90 transition-opacity cursor-pointer"
-            title="Voltar ao Menu Inicial do MindAtlas"
+            className="group flex items-center gap-2.5 text-left cursor-pointer focus:outline-none"
+            title="Voltar ao Início do MindAtlas"
           >
-            <div className="w-8.5 h-8.5 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white flex items-center justify-center shadow-sm">
-              <Compass className="w-5 h-5" />
-            </div>
-            <div className="leading-tight">
-              <span className="text-[15px] font-extrabold tracking-tight text-slate-900">
-                Mind<span className="text-indigo-600">Atlas</span>
+            <BrandMark className="w-8 h-8 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
+            <div className="leading-none">
+              <span className="text-[15.5px] font-semibold tracking-[-0.02em] text-[#111110]">
+                Mind<span className="font-editorial italic font-normal text-[17.5px] ml-[1px]">Atlas</span>
               </span>
-              <div className="text-[10px] text-slate-400 font-medium hidden xl:block">
-                Desmistifica o mundo, mapa a mapa
-              </div>
             </div>
           </button>
 
           {screen === 'topic' && (
             <>
-              <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+              <div className="h-4 w-px bg-black/[0.1] hidden sm:block" />
 
               {/* Universe Switcher inside Topic Mode */}
               <div className="relative" ref={universeMenuRef}>
                 <button
                   type="button"
                   onClick={() => setIsUniverseMenuOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-50/90 hover:bg-indigo-100/90 border border-indigo-200/80 text-xs font-bold text-indigo-900 transition-colors cursor-pointer"
-                  title="Trocar de Tópico ou voltar ao Menu Inicial"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/[0.035] hover:bg-black/[0.065] border border-black/[0.07] text-xs font-medium text-[#111110] transition-colors cursor-pointer"
+                  title="Trocar de Universo ou voltar ao Início"
                 >
-                  <Layers className="w-3.5 h-3.5 text-indigo-600" />
+                  <Layers className="w-3.5 h-3.5 text-[#63625C]" />
                   <span>{activeUniverse.shortName}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-indigo-500" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#8C8A82]" />
                 </button>
 
                 {isUniverseMenuOpen && (
-                  <div className="absolute left-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50">
+                  <div className="atlas-fade absolute left-0 mt-2 w-80 bg-white rounded-2xl shadow-[0_16px_48px_-12px_rgba(17,17,16,0.16)] border border-black/[0.08] p-2 z-50">
                     <button
                       type="button"
                       onClick={() => {
                         setIsUniverseMenuOpen(false);
                         handleGoHome();
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-2 mb-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-800 text-xs font-bold border border-slate-200 transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2 px-3 py-2 mb-1.5 rounded-xl bg-[#FAFAF8] hover:bg-black/[0.04] text-[#111110] text-xs font-medium border border-black/[0.07] transition-colors cursor-pointer"
                     >
-                      <Home className="w-3.5 h-3.5" />
-                      Ver Menu Inicial (Todos os Tópicos)
+                      <Home className="w-3.5 h-3.5 text-[#63625C]" />
+                      Voltar ao Início (Todos os Universos)
                     </button>
 
-                    <div className="px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
-                      Universos no MindAtlas
+                    <div className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8A82]">
+                      Edições MindAtlas
                     </div>
                     <div className="space-y-1">
                       {UNIVERSES.map((u) => {
@@ -249,40 +249,30 @@ export function App() {
                             onClick={() => setIsUniverseMenuOpen(false)}
                             className={`w-full text-left p-2.5 rounded-xl border transition-colors ${
                               isActive
-                                ? 'bg-indigo-50/80 border-indigo-200 cursor-pointer'
-                                : 'bg-slate-50/60 border-transparent opacity-75 cursor-default'
+                                ? 'bg-[#FAFAF8] border-black/[0.1] cursor-pointer'
+                                : 'bg-transparent border-transparent opacity-55 cursor-default'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                                  style={{ backgroundColor: u.accentColor }}
-                                />
-                                <span className="text-xs font-extrabold text-slate-900">
-                                  {u.name}
-                                </span>
-                              </div>
+                              <span className="text-xs font-semibold text-[#111110]">
+                                {u.name}
+                              </span>
                               {isActive ? (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">
+                                <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#111110]">
                                   <Check className="w-3 h-3" /> Ativo
                                 </span>
                               ) : (
-                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">
-                                  Próximo
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-[#8C8A82]">
+                                  Em breve
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                            <p className="text-[11px] text-[#63625C] mt-1 leading-snug">
                               {u.tagline}
                             </p>
                           </button>
                         );
                       })}
-                    </div>
-                    <div className="mt-2 pt-2 border-t border-slate-100 px-2.5 py-1 text-[11px] text-slate-500 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                      Novos universos serão adicionados progressivamente.
                     </div>
                   </div>
                 )}
@@ -291,16 +281,16 @@ export function App() {
           )}
         </div>
 
-        {/* Center Navigation (Only inside Topic Workspace) */}
-        {screen === 'topic' ? (
-          <nav className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+        {/* Center Navigation (Only inside Topic Workspace — intentionally clean on Home) */}
+        {screen === 'topic' && (
+          <nav className="flex items-center gap-0.5 bg-black/[0.035] p-1 rounded-xl border border-black/[0.06]">
             <button
               type="button"
               onClick={() => setActiveTab('maps')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
                 activeTab === 'maps'
-                  ? 'bg-white text-indigo-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
+                  : 'text-[#63625C] hover:text-[#111110]'
               }`}
             >
               <MapIcon className="w-3.5 h-3.5" />
@@ -310,10 +300,10 @@ export function App() {
             <button
               type="button"
               onClick={() => setActiveTab('explorer')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
                 activeTab === 'explorer'
-                  ? 'bg-white text-indigo-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
+                  : 'text-[#63625C] hover:text-[#111110]'
               }`}
             >
               <GitFork className="w-3.5 h-3.5" />
@@ -323,10 +313,10 @@ export function App() {
             <button
               type="button"
               onClick={() => setActiveTab('acronyms')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
                 activeTab === 'acronyms'
-                  ? 'bg-white text-indigo-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
+                  : 'text-[#63625C] hover:text-[#111110]'
               }`}
             >
               <BookA className="w-3.5 h-3.5" />
@@ -336,20 +326,16 @@ export function App() {
             <button
               type="button"
               onClick={() => setActiveTab('usecases')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
                 activeTab === 'usecases'
-                  ? 'bg-white text-indigo-700 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
+                  : 'text-[#63625C] hover:text-[#111110]'
               }`}
             >
               <Briefcase className="w-3.5 h-3.5" />
               <span>Blueprints</span>
             </button>
           </nav>
-        ) : (
-          <div className="hidden md:flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <span>Escolhe um tópico para explorar o mapa visual de conhecimento</span>
-          </div>
         )}
 
         {/* Right Utility Actions: Global Search & Workspace Roadmap */}
@@ -357,12 +343,12 @@ export function App() {
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-xs text-slate-600 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-white hover:bg-black/[0.02] border border-black/[0.08] text-xs text-[#63625C] hover:text-[#111110] transition-all duration-200 cursor-pointer shadow-[0_1px_2px_rgba(17,17,16,0.03)]"
             title="Pesquisa Rápida Global (Ctrl+K)"
           >
-            <Search className="w-3.5 h-3.5 text-indigo-600" />
-            <span className="hidden xl:inline">Pesquisar conceitos, siglas, vendors...</span>
-            <kbd className="hidden sm:inline-block text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500">
+            <Search className="w-3.5 h-3.5 text-[#8C8A82]" />
+            <span className="hidden xl:inline">Pesquisar...</span>
+            <kbd className="hidden sm:inline-block text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-[#FAFAF8] border border-black/[0.08] text-[#63625C]">
               Ctrl K
             </kbd>
           </button>
@@ -370,10 +356,10 @@ export function App() {
           <button
             type="button"
             onClick={() => setIsRoadmapOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-transparent hover:bg-black/[0.04] border border-transparent hover:border-black/[0.07] text-xs font-medium text-[#63625C] hover:text-[#111110] transition-all duration-200 cursor-pointer"
             title="Ver arquitetura relacional e roadmap multi-utilizador"
           >
-            <UserCircle2 className="w-4 h-4 text-slate-500" />
+            <UserCircle2 className="w-4 h-4 text-[#63625C]" />
             <span className="hidden sm:inline">Workspace</span>
           </button>
         </div>

@@ -4,20 +4,94 @@
 @layer base {
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #fafaf8;
+    color: #111110;
     margin: 0;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
+
+  .font-editorial {
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-optical-sizing: auto;
+  }
+}
+
+/* Editorial luxury entrance & micro-motion */
+@keyframes atlasReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes atlasFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes atlasPulseSubtle {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.atlas-reveal {
+  animation: atlasReveal 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.atlas-reveal-1 {
+  animation: atlasReveal 680ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+.atlas-reveal-2 {
+  animation: atlasReveal 720ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+
+.atlas-reveal-3 {
+  animation: atlasReveal 760ms cubic-bezier(0.22, 1, 0.36, 1) 230ms both;
+}
+
+.atlas-reveal-4 {
+  animation: atlasReveal 800ms cubic-bezier(0.22, 1, 0.36, 1) 310ms both;
+}
+
+.atlas-fade {
+  animation: atlasFade 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.atlas-pulse-subtle {
+  animation: atlasPulseSubtle 3.8s ease-in-out infinite;
+}
+
+/* Subtle architectural grid background for luxury canvas */
+.atlas-paper-grid {
+  background-color: #fafaf8;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(17, 17, 16, 0.032) 0%, transparent 58%),
+    linear-gradient(to right, rgba(17, 17, 16, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 16, 0.028) 1px, transparent 1px);
+  background-size: 100% 100%, 64px 64px, 64px 64px;
 }
 
 /* Custom crisp scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -25,12 +99,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgba(17, 17, 16, 0.14);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(17, 17, 16, 0.28);
 }
 
 /* React Flow visual polish */
