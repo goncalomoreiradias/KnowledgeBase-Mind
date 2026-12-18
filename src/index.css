@@ -2,11 +2,20 @@
 @import "@xyflow/react/dist/style.css";
 
 @layer base {
+  :root,
+  html {
+    color-scheme: light;
+    background-color: #fafaf8;
+    color: #111110;
+  }
+
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #fafaf8;
     color: #111110;
     margin: 0;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
@@ -107,7 +116,29 @@
   background: rgba(17, 17, 16, 0.28);
 }
 
-/* React Flow visual polish */
+/* Mobile safe-area & sleek horizontal scroll helpers */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* React Flow visual polish — enforce warm alabaster light canvas even on Dark Mode phones */
+.react-flow,
+.react-flow__background {
+  color-scheme: light !important;
+  --xy-background-color-default: #fafaf8 !important;
+  --xy-background-color: #fafaf8 !important;
+  background-color: #fafaf8 !important;
+}
+
 .react-flow__node {
   cursor: pointer;
 }

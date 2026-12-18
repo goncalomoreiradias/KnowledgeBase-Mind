@@ -63,6 +63,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
   const [hopDepth, setHopDepth] = useState<number>(1);
   const [expandedIds, setExpandedIds] = useState<string[]>([]);
   const [layoutDirection, setLayoutDirection] = useState<'LR' | 'TB'>('TB');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const searchBundle = useMemo(
     () =>
@@ -137,55 +138,71 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
   return (
     <div className="flex-1 flex flex-col h-full min-w-0 bg-[#FAFAF8] overflow-hidden">
       {/* Search & Controls Header */}
-      <div className="bg-white/95 backdrop-blur-md border-b border-black/[0.08] px-5 sm:px-7 py-4 space-y-3 shrink-0">
-        <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-          {/* Powerful Search Input */}
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#8C8A82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => {
-                if (focusConceptId) onClearFocusConcept();
-                setExpandedIds([]);
-                onQueryChange(e.target.value);
-              }}
-              placeholder='Pesquisar por conceito, tag, sigla ou vendor (ex: "Bases de dados", "Oracle", "ODL", "Model Armor", "CDC")...'
-              className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#FAFAF8] border border-black/[0.1] focus:bg-white focus:border-[#111110]/40 text-sm text-[#111110] placeholder:text-[#9A9890] outline-none transition-all"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => {
-                  onQueryChange('');
+      <div className="bg-white/95 backdrop-blur-md border-b border-black/[0.08] px-3.5 sm:px-7 py-3 sm:py-4 space-y-2.5 sm:space-y-3 shrink-0">
+        <div className="flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3">
+          {/* Powerful Search Input + Mobile Filter Toggle */}
+          <div className="flex items-center gap-2 flex-1">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#8C8A82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => {
+                  if (focusConceptId) onClearFocusConcept();
                   setExpandedIds([]);
+                  onQueryChange(e.target.value);
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#8C8A82] hover:text-[#111110] hover:bg-black/[0.05] cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
+                placeholder='Pesquisar conceito, tag, sigla ou vendor...'
+                className="w-full pl-10 pr-9 py-2 sm:py-2.5 rounded-xl bg-[#FAFAF8] border border-black/[0.1] focus:bg-white focus:border-[#111110]/40 text-sm text-[#111110] placeholder:text-[#9A9890] outline-none transition-all"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onQueryChange('');
+                    setExpandedIds([]);
+                  }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#8C8A82] hover:text-[#111110] hover:bg-black/[0.05] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowMobileFilters((v) => !v)}
+              className={`md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium shrink-0 cursor-pointer ${
+                showMobileFilters || hasActiveFilters
+                  ? 'bg-[#121211] text-[#FAFAF8] border-[#121211]'
+                  : 'bg-[#FAFAF8] text-[#3F3E3A] border-black/[0.1]'
+              }`}
+              title="Mostrar/ocultar filtros"
+            >
+              <Filter className="w-3.5 h-3.5" />
+              <span>Filtros</span>
+            </button>
           </div>
 
           {/* Mode Toggle: Mind-Map vs Catalog Cards */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex bg-black/[0.04] p-1 rounded-xl border border-black/[0.07]">
+            <div className="w-full sm:w-auto inline-flex bg-black/[0.04] p-1 rounded-xl border border-black/[0.07]">
               <button
                 type="button"
                 onClick={() => setViewMode('mindmap')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   viewMode === 'mindmap'
                     ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
                     : 'text-[#63625C] hover:text-[#111110]'
                 }`}
               >
                 <GitFork className="w-3.5 h-3.5" />
-                Mind-Map Relacional
+                Mind-Map
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                   viewMode === 'cards'
                     ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
                     : 'text-[#63625C] hover:text-[#111110]'
@@ -198,8 +215,12 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
           </div>
         </div>
 
-        {/* Filters + Quick Try Chips Row */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Filters + Quick Try Chips Row (collapsible on < md mobile, always open on md+ PC) */}
+        <div
+          className={`${
+            showMobileFilters ? 'flex' : 'hidden'
+          } md:flex flex-wrap items-center justify-between gap-2`}
+        >
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 text-[10.5px] font-mono text-[#8C8A82] uppercase tracking-[0.12em]">
               <Filter className="w-3 h-3" /> Filtros
@@ -323,7 +344,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
         </div>
 
         {/* Quick Search Editorial Links */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8A82] shrink-0 mr-1.5">
             Atalhos
           </span>
@@ -391,7 +412,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
               showExpandButtons
               mapKey={`mindmap-${seedIds.join(',')}-${hopDepth}-${expandedIds.join(',')}`}
               headerOverlay={
-                <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl px-4 py-2.5 shadow-[0_4px_16px_rgba(17,17,16,0.06)] max-w-md">
+                <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_4px_16px_rgba(17,17,16,0.06)] max-w-[calc(100vw-24px)] sm:max-w-md">
                   <div className="flex items-center gap-2">
                     <GitFork className="w-3.5 h-3.5 text-[#C9A86A] shrink-0" />
                     <span className="text-xs font-semibold text-[#111110] truncate">
@@ -404,7 +425,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                         : 'Mind-Map Interativo: Bases de Dados (Drill-Down)'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#63625C] mt-0.5 leading-snug">
+                  <p className="hidden sm:block text-[11px] text-[#63625C] mt-0.5 leading-snug">
                     Clica em <strong className="text-[#111110]">+N drill-down</strong> nos cartões para expandir novas ligações na rede.
                   </p>
                 </div>

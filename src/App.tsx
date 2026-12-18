@@ -191,10 +191,10 @@ export function App() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#FAFAF8] text-[#111110]">
+    <div className="h-[100dvh] w-screen flex flex-col overflow-hidden bg-[#FAFAF8] text-[#111110]">
       {/* Top Global Navigation Header */}
       <header
-        className={`h-14 px-4 sm:px-7 flex items-center justify-between gap-3 shrink-0 z-30 transition-colors duration-300 ${
+        className={`h-14 px-3.5 sm:px-7 flex items-center justify-between gap-2 sm:gap-3 shrink-0 z-30 transition-colors duration-300 ${
           screen === 'home'
             ? 'bg-[#FAFAF8]/85 backdrop-blur-md border-b border-black/[0.06]'
             : 'bg-white/95 backdrop-blur-md border-b border-black/[0.08]'
@@ -292,9 +292,9 @@ export function App() {
           )}
         </div>
 
-        {/* Center Navigation (Only inside Topic Workspace — intentionally clean on Home) */}
+        {/* Center Navigation (Desktop PC-first inside top header; moves to Bottom Tab Bar on < md mobile) */}
         {screen === 'topic' && (
-          <nav className="flex items-center gap-0.5 bg-black/[0.035] p-1 rounded-xl border border-black/[0.06]">
+          <nav className="hidden md:flex items-center gap-0.5 bg-black/[0.035] p-1 rounded-xl border border-black/[0.06]">
             <button
               type="button"
               onClick={() => setActiveTab('maps')}
@@ -521,7 +521,7 @@ export function App() {
 
               {/* Mobile Sub-Map Selector Bar + Map Canvas */}
               <div className="flex-1 flex flex-col min-w-0 h-full">
-                <div className="md:hidden bg-white border-b border-black/[0.08] px-3 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
+                <div className="md:hidden bg-white border-b border-black/[0.08] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
                   {SUBMAPS.map((sm) => (
                     <button
                       key={sm.id}
@@ -554,17 +554,17 @@ export function App() {
                     onSelectRelation={handleSelectRelation}
                     mapKey={`submap-${activeSubmap.id}`}
                     headerOverlay={
-                      <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl px-4 py-2.5 shadow-[0_4px_16px_rgba(17,17,16,0.06)] max-w-lg">
+                      <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_4px_16px_rgba(17,17,16,0.06)] max-w-[calc(100vw-24px)] sm:max-w-lg">
                         <div className="flex items-center gap-2">
                           <span
                             className="w-2 h-2 rounded-full shrink-0"
                             style={{ backgroundColor: activeSubmap.accentColor }}
                           />
-                          <h1 className="font-editorial text-[16px] sm:text-[18px] font-normal text-[#111110] truncate">
+                          <h1 className="font-editorial text-[14.5px] sm:text-[18px] font-normal text-[#111110] truncate">
                             {activeSubmap.title}
                           </h1>
                         </div>
-                        <p className="text-[11px] text-[#63625C] mt-0.5 leading-snug line-clamp-2">
+                        <p className="hidden sm:block text-[11px] text-[#63625C] mt-0.5 leading-snug line-clamp-2">
                           {activeSubmap.description}
                         </p>
                       </div>
@@ -645,6 +645,53 @@ export function App() {
             />
           )}
         </div>
+      )}
+
+      {/* MOBILE BOTTOM NAVIGATION BAR (only < md inside Topic Workspace — PC stays 100% top-bar) */}
+      {screen === 'topic' && (
+        <nav
+          aria-label="Navegação móvel"
+          className="md:hidden shrink-0 bg-white/95 backdrop-blur-md border-t border-black/[0.08] px-1.5 pt-1.5 pb-1.5 safe-bottom z-30"
+        >
+          <div className="grid grid-cols-5 gap-1">
+            {[
+              { id: 'maps' as AppTab, label: 'Mapas', icon: MapIcon },
+              { id: 'explorer' as AppTab, label: 'Mind-Map', icon: GitFork },
+              { id: 'acronyms' as AppTab, label: 'Siglas', icon: BookA },
+              { id: 'usecases' as AppTab, label: 'Blueprints', icon: Briefcase },
+              { id: 'memory' as AppTab, label: 'Memória', icon: Brain },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setSelectedConceptId(null);
+                    setSelectedRelationId(null);
+                  }}
+                  className={`relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#121211] text-[#FAFAF8]'
+                      : 'text-[#63625C] hover:text-[#111110]'
+                  }`}
+                >
+                  <Icon
+                    className={`w-4 h-4 ${
+                      isActive && item.id === 'memory' ? 'text-[#C9A86A]' : ''
+                    }`}
+                  />
+                  <span className="text-[10px] font-medium leading-none">{item.label}</span>
+                  {item.id === 'memory' && reviewBadgeCount > 0 && (
+                    <span className="absolute top-1 right-2.5 w-2 h-2 rounded-full bg-[#C9A86A]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       )}
 
       {/* TIER 2 CONCEPT FULL DEEP-DIVE MODAL */}

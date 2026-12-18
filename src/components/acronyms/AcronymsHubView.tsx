@@ -66,16 +66,16 @@ export const AcronymsHubView: React.FC<AcronymsHubViewProps> = ({
   return (
     <div className="flex-1 flex flex-col h-full min-w-0 bg-[#FAFAF8] overflow-hidden">
       {/* Editorial Header & Filters */}
-      <div className="bg-white/95 backdrop-blur-md border-b border-black/[0.08] px-5 sm:px-8 py-5 space-y-4 shrink-0">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div className="bg-white/95 backdrop-blur-md border-b border-black/[0.08] px-4 sm:px-8 py-3.5 sm:py-5 space-y-3 sm:space-y-4 shrink-0">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
           <div>
-            <div className="text-[10.5px] font-mono uppercase tracking-[0.16em] text-[#8C8A82]">
+            <div className="text-[10px] sm:text-[10.5px] font-mono uppercase tracking-[0.16em] text-[#8C8A82]">
               Índice Técnico · {ACRONYMS.length} Entradas
             </div>
-            <h1 className="font-editorial text-2xl sm:text-[30px] font-normal text-[#111110] leading-tight mt-0.5">
+            <h1 className="font-editorial text-xl sm:text-[30px] font-normal text-[#111110] leading-tight mt-0.5">
               Descodificador de Siglas &amp; Acrónimos
             </h1>
-            <p className="text-xs text-[#63625C] mt-1">
+            <p className="hidden sm:block text-xs text-[#63625C] mt-1">
               Referência rápida para Solution Architects: cada sigla explicada sem rodeios e ligada
               ao mapa visual.
             </p>
@@ -84,7 +84,7 @@ export const AcronymsHubView: React.FC<AcronymsHubViewProps> = ({
           <button
             type="button"
             onClick={onOpenSaSubmap}
-            className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111110] hover:bg-[#262624] text-[#FAFAF8] text-xs font-medium transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
+            className="hidden sm:inline-flex group items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111110] hover:bg-[#262624] text-[#FAFAF8] text-xs font-medium transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
           >
             <span>Abrir Mapa: Kit Solution Architect</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#C9A86A] transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -113,7 +113,7 @@ export const AcronymsHubView: React.FC<AcronymsHubViewProps> = ({
         </div>
 
         {/* Category Filter Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
             return (
@@ -134,7 +134,7 @@ export const AcronymsHubView: React.FC<AcronymsHubViewProps> = ({
         </div>
 
         {/* A-Z Quick Jump */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
           <button
             type="button"
             onClick={() => setLetterFilter('Todas')}

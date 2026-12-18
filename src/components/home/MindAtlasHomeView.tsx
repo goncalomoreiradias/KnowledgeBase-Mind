@@ -306,17 +306,17 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
 
   return (
     <div className="flex-1 overflow-y-auto atlas-paper-grid">
-      <div className="max-w-[1120px] mx-auto px-5 sm:px-10 pt-10 sm:pt-14 pb-16 space-y-14 sm:space-y-16">
+      <div className="max-w-[1120px] mx-auto px-4 sm:px-10 pt-8 sm:pt-14 pb-16 space-y-10 sm:space-y-16">
         {/* 1. EDITORIAL HERO — Calm, asymmetric, high-craft typography */}
-        <section className="atlas-reveal grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.18em] text-[#63625C]">
+        <section className="atlas-reveal grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-end">
+          <div className="lg:col-span-7 space-y-3.5 sm:space-y-4">
+            <div className="flex items-center gap-3 text-[10.5px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[#63625C]">
               <span>Atlas Relacional de Conhecimento</span>
-              <span className="h-px w-8 bg-black/15" />
+              <span className="h-px w-6 sm:w-8 bg-black/15" />
               <span>Edição I</span>
             </div>
 
-            <h1 className="font-editorial text-[40px] sm:text-[56px] leading-[1.04] tracking-[-0.028em] text-[#111110] font-normal">
+            <h1 className="font-editorial text-[34px] sm:text-[56px] leading-[1.06] sm:leading-[1.04] tracking-[-0.028em] text-[#111110] font-normal">
               Sistemas complexos,{' '}
               <span className="italic text-[#4A4944]">desenhados com clareza.</span>
             </h1>
@@ -382,7 +382,7 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
             />
 
             {/* Main Folio Body */}
-            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 p-7 sm:p-10 items-center">
+            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 p-5 sm:p-10 items-center">
               <div className="lg:col-span-7 space-y-6">
                 {/* Refined Monograph Stamp — zero cliché pills */}
                 <div className="flex items-center gap-3 text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#A8A69E]">

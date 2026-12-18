@@ -42,7 +42,7 @@ export const QuickPreviewDrawer: React.FC<QuickPreviewDrawerProps> = ({
     useLearningState();
 
   return (
-    <aside className="atlas-fade w-full sm:w-[410px] lg:w-[440px] h-full bg-white border-l border-black/[0.08] flex flex-col shadow-[0_0_40px_rgba(17,17,16,0.08)] z-20 shrink-0">
+    <aside className="atlas-fade fixed inset-0 z-40 md:static md:inset-auto md:z-20 w-full md:w-[410px] lg:w-[440px] h-full bg-white md:border-l border-black/[0.08] flex flex-col shadow-[0_0_40px_rgba(17,17,16,0.14)] md:shadow-[0_0_40px_rgba(17,17,16,0.08)] shrink-0">
       {/* Header */}
       <div className="p-5 border-b border-black/[0.07] space-y-3.5 bg-[#FAFAF8]/70">
         <div className="flex items-start justify-between gap-3">

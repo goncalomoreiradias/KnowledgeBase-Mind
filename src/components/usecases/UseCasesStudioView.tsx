@@ -91,6 +91,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
   const [selectedOptionIdx, setSelectedOptionIdx] = useState(0);
   const [selectedStepId, setSelectedStepId] = useState<string | null>(null);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [isMobileCatalogOpen, setIsMobileCatalogOpen] = useState(false);
   const [adrExportedFeedback, setAdrExportedFeedback] = useState(false);
   const { isBlueprintBookmarked, toggleBlueprintBookmark } = useLearningState();
 
@@ -146,6 +147,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
     onChangeUseCaseId(id);
     setSelectedOptionIdx(0);
     setSelectedStepId(null);
+    setIsMobileCatalogOpen(false);
   };
 
   const handleExportAdrMarkdown = () => {
@@ -264,9 +266,53 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
   }, [filteredBlueprints]);
 
   return (
-    <div className="flex-1 flex h-full min-h-0 bg-[#FAFAF8] overflow-hidden">
-      {/* Left Sidebar: Blueprints Catalog + Sector Filter + Personal Folders */}
-      <aside className="w-76 xl:w-84 bg-white border-r border-black/[0.08] flex flex-col shrink-0">
+    <div className="flex-1 flex flex-col lg:flex-row h-full min-h-0 min-w-0 bg-[#FAFAF8] overflow-hidden relative">
+      {/* Mobile / Tablet Sticky Blueprint Switcher Bar (< lg) */}
+      <div className="lg:hidden shrink-0 bg-white border-b border-black/[0.08] px-3.5 py-2.5 flex items-center justify-between gap-2 z-20">
+        <button
+          type="button"
+          onClick={() => setIsMobileCatalogOpen(true)}
+          className="flex-1 min-w-0 flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAFAF8] border border-black/[0.1] text-left cursor-pointer"
+        >
+          <Layers className="w-4 h-4 text-[#C9A86A] shrink-0" />
+          <div className="min-w-0 flex-1">
+            <div className="text-[9.5px] font-mono uppercase tracking-[0.12em] text-[#8C8A82]">
+              Catálogo · {USE_CASES.length} Blueprints
+            </div>
+            <div className="text-xs font-semibold text-[#111110] truncate">
+              {activeUseCase?.shortTitle ?? activeCustomFolder?.title ?? 'Escolher Blueprint'}
+            </div>
+          </div>
+          <span className="text-[10.5px] font-mono text-[#63625C] shrink-0">Trocar</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsWizardOpen(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#121211] text-[#FAFAF8] text-xs font-medium shrink-0 cursor-pointer"
+          title="Guia Interativo de Decisão"
+        >
+          <Compass className="w-3.5 h-3.5 text-[#C9A86A]" />
+          <span>Guia</span>
+        </button>
+      </div>
+
+      {/* Mobile Slide-Over Backdrop (< lg) */}
+      {isMobileCatalogOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-40 bg-[#111110]/45 backdrop-blur-[2px]"
+          onClick={() => setIsMobileCatalogOpen(false)}
+        />
+      )}
+
+      {/* Left Sidebar: Desktop Permanent Rail (lg:flex) OR Mobile Slide-Over Drawer */}
+      <aside
+        className={`${
+          isMobileCatalogOpen
+            ? 'fixed inset-y-0 left-0 z-50 flex w-[88vw] max-w-[340px] shadow-2xl'
+            : 'hidden'
+        } lg:static lg:z-auto lg:flex lg:w-76 xl:w-84 lg:shadow-none bg-white border-r border-black/[0.08] flex-col shrink-0`}
+      >
         <div className="p-4 border-b border-black/[0.07] space-y-2.5 bg-[#FAFAF8]/60">
           <div className="flex items-center justify-between gap-2">
             <div>
@@ -278,14 +324,24 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
                 Arquiteturas transversais com provas reais &amp; vendors
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowNewFolderForm((v) => !v)}
-              className="p-2 rounded-xl bg-white hover:bg-black/[0.04] text-[#111110] border border-black/[0.09] transition-colors cursor-pointer"
-              title="Criar nova pasta pessoal de Blueprint / Ideias"
-            >
-              <FolderPlus className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setShowNewFolderForm((v) => !v)}
+                className="p-2 rounded-xl bg-white hover:bg-black/[0.04] text-[#111110] border border-black/[0.09] transition-colors cursor-pointer"
+                title="Criar nova pasta pessoal de Blueprint / Ideias"
+              >
+                <FolderPlus className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsMobileCatalogOpen(false)}
+                className="lg:hidden p-2 rounded-xl bg-white text-[#63625C] hover:text-[#111110] border border-black/[0.09] cursor-pointer"
+                aria-label="Fechar catálogo"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {/* Interactive Decision Wizard CTA — Obsidian Quiet Luxury */}
@@ -490,7 +546,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
       </aside>
 
       {/* Main Content Stage */}
-      <main className="flex-1 overflow-y-auto p-5 sm:p-7 min-w-0">
+      <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 lg:p-7 min-w-0">
         <div className="max-w-6xl mx-auto space-y-6">
           {/* Case 1: Principal-Grade Built-in Architectural Blueprint */}
           {activeUseCase && activeOption && (
