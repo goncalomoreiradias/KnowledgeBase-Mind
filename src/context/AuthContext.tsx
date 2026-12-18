@@ -89,7 +89,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         );
         return;
       }
-      setAuthError('Não foi possível iniciar sessão com a Google. Tenta novamente.');
+      if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') {
+        setAuthError(
+          'O login com Google ainda não está ativado no Firebase Console (Authentication → Sign-in method → Google → Ativar e Guardar).'
+        );
+        return;
+      }
+      if (code === 'auth/invalid-api-key') {
+        setAuthError(
+          'API Key do Firebase inválida. Verifica VITE_FIREBASE_API_KEY na Vercel (sem espaços nem aspas).'
+        );
+        return;
+      }
+      setAuthError(
+        `Não foi possível iniciar sessão com a Google${code ? ` (${code})` : ''}. Tenta novamente.`
+      );
     }
   };
 
