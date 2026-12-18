@@ -61,6 +61,12 @@ const DEFAULT_STATE: LearningState = {
   scenarioResults: {},
 };
 
+let onLocalSaveHook: (() => void) | null = null;
+
+export function registerLearningCloudSyncHook(fn: (() => void) | null): void {
+  onLocalSaveHook = fn;
+}
+
 function emitChange(): void {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(LEARNING_UPDATED_EVENT));
@@ -122,9 +128,12 @@ export const LearningRepository = {
     }
   },
 
-  saveState(state: LearningState): LearningState {
+  saveState(state: LearningState, options?: { skipCloudPush?: boolean }): LearningState {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     emitChange();
+    if (!options?.skipCloudPush) {
+      onLocalSaveHook?.();
+    }
     return state;
   },
 

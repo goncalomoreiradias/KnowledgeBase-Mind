@@ -17,6 +17,12 @@ const DEFAULT_STATE: CulinaryPersonalState = {
   cookedCounts: {},
 };
 
+let onLocalSaveHook: (() => void) | null = null;
+
+export function registerCulinaryCloudSyncHook(fn: (() => void) | null): void {
+  onLocalSaveHook = fn;
+}
+
 function emitChange(): void {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(CULINARY_UPDATED_EVENT));
@@ -42,9 +48,15 @@ export const CulinaryRepository = {
     }
   },
 
-  saveState(state: CulinaryPersonalState): CulinaryPersonalState {
+  saveState(
+    state: CulinaryPersonalState,
+    options?: { skipCloudPush?: boolean }
+  ): CulinaryPersonalState {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     emitChange();
+    if (!options?.skipCloudPush) {
+      onLocalSaveHook?.();
+    }
     return state;
   },
 

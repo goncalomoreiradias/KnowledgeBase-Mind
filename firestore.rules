@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Regras de Segurança Cloud Firestore para o MindAtlas
+// Cola este bloco em Firebase Console → Firestore Database → Rules → Publish
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada utilizador autenticado com Google só pode ler e escrever o SEU próprio documento
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Bloqueia qualquer outro acesso por defeito
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

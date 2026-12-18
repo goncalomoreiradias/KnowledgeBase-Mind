@@ -17,6 +17,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { knowledgeGraph, SUBMAPS, UNIVERSES, USE_CASES } from './data';
+import { AccountMenuButton } from './components/auth/AccountMenuButton';
 import type { CulinaryTab } from './components/culinary/CulinaryWorkspaceView';
 import { QuickPreviewDrawer } from './components/detail/QuickPreviewDrawer';
 import { RelationPreviewDrawer } from './components/detail/RelationPreviewDrawer';
@@ -696,6 +697,8 @@ export function App() {
               Ctrl K
             </kbd>
           </button>
+
+          <AccountMenuButton />
         </div>
       </header>
 
