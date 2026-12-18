@@ -20,6 +20,7 @@ import { MasteryControl } from '../common/MasteryControl';
 import { RichText } from '../common/RichText';
 import { ConceptIcon } from '../icons/ConceptIcon';
 import { VendorLogo } from '../icons/VendorLogo';
+import { TechnicalAnatomyVisualizer } from './TechnicalAnatomyVisualizer';
 
 interface ConceptDeepDiveModalProps {
   concept: Concept;
@@ -27,6 +28,7 @@ interface ConceptDeepDiveModalProps {
   onNavigateConcept: (conceptId: string) => void;
   onExploreMindMap: (conceptId: string) => void;
   onSearchTag: (tag: string) => void;
+  onOpenSubmap?: (submapId: string) => void;
 }
 
 export const ConceptDeepDiveModal: React.FC<ConceptDeepDiveModalProps> = ({
@@ -35,6 +37,7 @@ export const ConceptDeepDiveModal: React.FC<ConceptDeepDiveModalProps> = ({
   onNavigateConcept,
   onExploreMindMap,
   onSearchTag,
+  onOpenSubmap,
 }) => {
   const domain = knowledgeGraph.getDomain(concept.domainId)!;
   const neighbors = knowledgeGraph.getNeighbors(concept.id);
@@ -146,6 +149,19 @@ export const ConceptDeepDiveModal: React.FC<ConceptDeepDiveModalProps> = ({
               </div>
             </div>
           )}
+
+          {/* Interactive Under-the-Hood Visual Technical Anatomy */}
+          <TechnicalAnatomyVisualizer
+            concept={concept}
+            onOpenSubmap={
+              onOpenSubmap
+                ? (submapId) => {
+                    onClose();
+                    onOpenSubmap(submapId);
+                  }
+                : undefined
+            }
+          />
 
           {/* Core Explanation + Analogy Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

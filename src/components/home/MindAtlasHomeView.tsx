@@ -369,9 +369,20 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
           </div>
         </section>
 
-        {/* 2. FLAGSHIP UNIVERSE FOLIO — Signature Obsidian Plate */}
+        {/* 2. FLAGSHIP UNIVERSE FOLIO — Signature Obsidian Plate (clickable anywhere to enter IT) */}
         <section className="atlas-reveal-1">
-          <div className="relative rounded-[26px] bg-[#121211] text-[#FAFAF8] border border-black/10 shadow-[0_24px_64px_-20px_rgba(17,17,16,0.34)] overflow-hidden">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => onEnterITTopic('maps')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onEnterITTopic('maps');
+              }
+            }}
+            className="group/folio relative rounded-[26px] bg-[#121211] text-[#FAFAF8] border border-black/10 hover:border-[#C9A86A]/45 shadow-[0_24px_64px_-20px_rgba(17,17,16,0.34)] hover:shadow-[0_28px_72px_-18px_rgba(17,17,16,0.46)] transition-all duration-300 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#C9A86A]/60"
+          >
             {/* Subtle top champagne ambient glow */}
             <div
               className="pointer-events-none absolute -top-24 right-12 w-96 h-64 rounded-full opacity-20 blur-3xl"
@@ -428,7 +439,10 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                 <div className="pt-1 flex flex-wrap items-center gap-4">
                   <button
                     type="button"
-                    onClick={() => onEnterITTopic('maps')}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnterITTopic('maps');
+                    }}
                     className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#FAFAF8] hover:bg-white text-[#111110] text-[13px] font-semibold tracking-[-0.01em] shadow-[0_4px_20px_rgba(250,250,248,0.14)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
                   >
                     <span>Entrar em IT &amp; Tecnologia</span>
@@ -437,7 +451,10 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => onEnterITTopic('usecases')}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnterITTopic('usecases');
+                    }}
                     className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#C9A86A] hover:text-[#DFC289] transition-colors duration-200 cursor-pointer"
                   >
                     <span>Explorar os {USE_CASES.length} Blueprints</span>
@@ -446,7 +463,10 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => onEnterITTopic('memory')}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnterITTopic('memory');
+                    }}
                     className="group inline-flex items-center gap-1.5 text-[12.5px] font-mono text-[#A8A69E] hover:text-[#FAFAF8] transition-colors duration-200 cursor-pointer"
                   >
                     <span>
@@ -469,7 +489,10 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
             </div>
 
             {/* Bottom Integrated 4-Pillar Workspace Strip */}
-            <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-white/[0.08] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-white/[0.08] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]"
+            >
               {pillars.map((pillar, idx) => (
                 <button
                   key={pillar.tab}

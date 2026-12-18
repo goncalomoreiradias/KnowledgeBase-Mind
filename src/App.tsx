@@ -596,8 +596,10 @@ export function App() {
           {activeTab === 'acronyms' && (
             <AcronymsHubView
               onSelectConcept={handleSelectConcept}
+              onOpenDeepDive={(c) => setDeepDiveConcept(c)}
               onExploreMindMap={handleExploreMindMapForConcept}
               onOpenSaSubmap={() => handleEnterITTopic('maps', 'sa-acronyms-core')}
+              onOpenSubmap={(submapId) => handleEnterITTopic('maps', submapId)}
             />
           )}
 
@@ -709,6 +711,7 @@ export function App() {
           }}
           onExploreMindMap={handleExploreMindMapForConcept}
           onSearchTag={handleSearchTagInMindMap}
+          onOpenSubmap={(submapId) => handleEnterITTopic('maps', submapId)}
         />
       )}
 

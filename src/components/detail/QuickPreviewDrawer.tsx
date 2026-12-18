@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import { knowledgeGraph } from '../../data';
+import { getTechnicalAnatomy } from '../../data/technicalAnatomy';
 import { useLearningState } from '../../hooks/useLearningState';
 import type { Concept } from '../../types/schema';
 import { MasteryControl } from '../common/MasteryControl';
@@ -40,6 +41,7 @@ export const QuickPreviewDrawer: React.FC<QuickPreviewDrawerProps> = ({
 
   const { getMastery, setConceptMastery, isConceptBookmarked, toggleConceptBookmark } =
     useLearningState();
+  const hasDeepAnatomy = Boolean(getTechnicalAnatomy(concept.id));
 
   return (
     <aside className="atlas-fade fixed inset-0 z-40 md:static md:inset-auto md:z-20 w-full md:w-[410px] lg:w-[440px] h-full bg-white md:border-l border-black/[0.08] flex flex-col shadow-[0_0_40px_rgba(17,17,16,0.14)] md:shadow-[0_0_40px_rgba(17,17,16,0.08)] shrink-0">
@@ -105,7 +107,7 @@ export const QuickPreviewDrawer: React.FC<QuickPreviewDrawerProps> = ({
             className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-[#111110] hover:bg-[#262624] text-[#FAFAF8] text-xs font-medium transition-colors cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#C9A86A]" />
-            Explicação Completa
+            {hasDeepAnatomy ? 'Raio-X & Detalhe' : 'Explicação Completa'}
           </button>
           <button
             type="button"
