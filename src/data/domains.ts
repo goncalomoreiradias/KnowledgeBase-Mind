@@ -17,7 +17,7 @@ export const UNIVERSES: KnowledgeUniverse[] = [
     tagline: 'Despensa de sabores, técnicas de chef, receitas de assinatura e laboratório pessoal de cozinha',
     status: 'active',
     accentColor: '#B84A2E',
-    conceptCountLabel: '32 ingredientes · 14 técnicas',
+    conceptCountLabel: '2.212 ingredientes · 14 técnicas',
   },
   {
     id: 'banking-finance',

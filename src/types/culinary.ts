@@ -2,9 +2,12 @@ export type IngredientCategory =
   | 'Gorduras & Lácteos'
   | 'Carnes & Mar'
   | 'Vegetais & Fungos'
+  | 'Frutas & Frutos Secos'
   | 'Ervas & Especiarias'
+  | 'Cereais, Farinhas & Grãos'
   | 'Fermentados & Umami'
   | 'Ácidos & Citrinos'
+  | 'Vinhos & Destilados'
   | 'Doces & Pastelaria';
 
 export interface FlavorProfile {
@@ -21,6 +24,10 @@ export interface CulinaryIngredient {
   name: string;
   originNote: string;
   category: IngredientCategory;
+  /** Fine-grained culinary family (e.g. 'Queijos Portugueses', 'Peixes de Mar', 'Massas Italianas') */
+  subCategory?: string;
+  /** True for the 36 curated flagship chef cards with extended bespoke editorial notes */
+  isFlagship?: boolean;
   /** Authentic natural color signature representing this ingredient */
   colorHex: string;
   /** Subtle warm tint surface */

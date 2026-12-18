@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react';
 import { ACRONYMS, ALL_CONCEPTS, RELATIONS, SUBMAPS, USE_CASES } from '../../data';
-import { CULINARY_INGREDIENTS } from '../../data/culinaryIngredients';
+import { CULINARY_INGREDIENTS_DISPLAY } from '../../data/culinaryStats';
 import { SIGNATURE_RECIPES } from '../../data/culinaryRecipes';
 import { CULINARY_TECHNIQUES } from '../../data/culinaryTechniques';
 import { useCulinaryState } from '../../hooks/useCulinaryState';
@@ -573,7 +573,7 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                 {/* Culinary Color Palette + Tabular Telemetry */}
                 <div className="flex flex-wrap items-center gap-5 pt-3 border-t border-white/[0.08]">
                   {[
-                    { value: CULINARY_INGREDIENTS.length, label: 'Ingredientes' },
+                    { value: CULINARY_INGREDIENTS_DISPLAY, label: 'Ingredientes' },
                     { value: CULINARY_TECHNIQUES.length, label: 'Técnicas' },
                     {
                       value: SIGNATURE_RECIPES.length + culinaryState.userRecipes.length,
@@ -658,7 +658,7 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                   {
                     index: '02',
                     label: 'Despensa & Sabores',
-                    detail: `${CULINARY_INGREDIENTS.length} ingredientes com cores & pares`,
+                    detail: `${CULINARY_INGREDIENTS_DISPLAY} ingredientes com cores & pares`,
                     tab: 'pantry' as CulinaryTab,
                   },
                   {

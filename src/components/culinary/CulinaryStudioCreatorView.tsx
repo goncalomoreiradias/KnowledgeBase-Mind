@@ -12,7 +12,11 @@ import {
   Trash2,
   Utensils,
 } from 'lucide-react';
-import { CULINARY_INGREDIENTS } from '../../data/culinaryIngredients';
+import {
+  ALL_CULINARY_INGREDIENTS,
+  CULINARY_INGREDIENT_MAP,
+  CULINARY_SEARCH_INDEX,
+} from '../../data/culinaryCatalog';
 import { normalizeText } from '../../engine/graphEngine';
 import { useCulinaryState } from '../../hooks/useCulinaryState';
 import {
@@ -110,16 +114,18 @@ export const CulinaryStudioCreatorView: React.FC<CulinaryStudioCreatorViewProps>
 
   const matchingPantry = useMemo(() => {
     const q = normalizeText(pantrySearch);
-    const list = q
-      ? CULINARY_INGREDIENTS.filter((i) =>
-          normalizeText(`${i.name} ${i.category}`).includes(q)
-        )
-      : CULINARY_INGREDIENTS;
-    return list.slice(0, 12);
+    if (!q) return ALL_CULINARY_INGREDIENTS.slice(0, 14);
+    const out = [];
+    for (let i = 0; i < CULINARY_SEARCH_INDEX.length && out.length < 16; i++) {
+      if (CULINARY_SEARCH_INDEX[i].blob.includes(q)) {
+        out.push(ALL_CULINARY_INGREDIENTS[i]);
+      }
+    }
+    return out;
   }, [pantrySearch]);
 
   const addPantryIngredient = (ingId: string) => {
-    const found = CULINARY_INGREDIENTS.find((i) => i.id === ingId);
+    const found = CULINARY_INGREDIENT_MAP.get(ingId);
     if (!found) return;
     const line: RecipeIngredientLine = {
       id: `ing-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
