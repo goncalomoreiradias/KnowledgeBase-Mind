@@ -14,7 +14,6 @@ import {
   Map as MapIcon,
   NotebookPen,
   Search,
-  UserCircle2,
   UtensilsCrossed,
 } from 'lucide-react';
 import { knowledgeGraph, SUBMAPS, UNIVERSES, USE_CASES } from './data';
@@ -30,6 +29,7 @@ import { ConceptIcon } from './components/icons/ConceptIcon';
 import { KnowledgeMapCanvas } from './components/map/KnowledgeMapCanvas';
 import { CommandSearchModal } from './components/search/CommandSearchModal';
 import { useLearningState } from './hooks/useLearningState';
+import { useMobileEdgeSwipeBack } from './hooks/useMobileEdgeSwipeBack';
 import type { Concept } from './types/schema';
 
 // Code-split heavy views & modals for faster initial load (especially on mobile)
@@ -170,28 +170,44 @@ export function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+  const isRestoringFromPopState = useRef(false);
+  const hasMountedHistory = useRef(false);
 
-  // Sync URL cleanly for instant deep-link sharing (Zero full-page reload)
+  // Sync URL & Browser History so mobile swipe-back (left edge) & Back button work naturally
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (screen === 'home') {
-      if (window.location.search) {
-        window.history.replaceState(null, '', window.location.pathname);
+    if (isRestoringFromPopState.current) {
+      isRestoringFromPopState.current = false;
+      return;
+    }
+
+    let nextUrl = window.location.pathname;
+    if (screen === 'topic') {
+      const params = new URLSearchParams();
+      if (activeUniverseId === 'culinary') {
+        params.set('universe', 'culinary');
+        params.set('tab', activeCulinaryTab);
+      } else {
+        params.set('tab', activeTab);
+        if (activeTab === 'maps') params.set('submap', activeSubmapId);
+        if (activeTab === 'usecases') params.set('bp', activeUseCaseId);
+        if (deepDiveConcept) params.set('concept', deepDiveConcept.id);
+      }
+      nextUrl = `${window.location.pathname}?${params.toString()}`;
+    }
+
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (!hasMountedHistory.current) {
+      hasMountedHistory.current = true;
+      if (currentUrl !== nextUrl) {
+        window.history.replaceState(null, '', nextUrl);
       }
       return;
     }
-    const params = new URLSearchParams();
-    if (activeUniverseId === 'culinary') {
-      params.set('universe', 'culinary');
-      params.set('tab', activeCulinaryTab);
-    } else {
-      params.set('tab', activeTab);
-      if (activeTab === 'maps') params.set('submap', activeSubmapId);
-      if (activeTab === 'usecases') params.set('bp', activeUseCaseId);
-      if (deepDiveConcept) params.set('concept', deepDiveConcept.id);
+
+    if (currentUrl !== nextUrl) {
+      window.history.pushState(null, '', nextUrl);
     }
-    const nextUrl = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState(null, '', nextUrl);
   }, [
     screen,
     activeUniverseId,
@@ -201,6 +217,54 @@ export function App() {
     activeUseCaseId,
     deepDiveConcept,
   ]);
+
+  // Listen to browser Back / iOS & Android edge-swipe popstate
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handlePopState = () => {
+      isRestoringFromPopState.current = true;
+      const route = parseInitialRoute();
+      setScreen(route.screen);
+      setActiveUniverseId(route.universeId);
+      setActiveTab(route.tab);
+      setActiveCulinaryTab(route.culinaryTab);
+      setActiveSubmapId(route.submapId);
+      setActiveUseCaseId(route.bpId);
+      setSelectedConceptId(null);
+      setSelectedRelationId(null);
+      setDeepDiveConcept(
+        route.conceptId ? knowledgeGraph.getConcept(route.conceptId) ?? null : null
+      );
+      setIsSearchOpen(false);
+      setIsRoadmapOpen(false);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Direct touch fallback: left-edge swipe closes active overlays/modals on mobile
+  useMobileEdgeSwipeBack(() => {
+    if (isSearchOpen) {
+      setIsSearchOpen(false);
+      return;
+    }
+    if (isRoadmapOpen) {
+      setIsRoadmapOpen(false);
+      return;
+    }
+    if (deepDiveConcept) {
+      setDeepDiveConcept(null);
+      return;
+    }
+    if (selectedConceptId) {
+      setSelectedConceptId(null);
+      return;
+    }
+    if (selectedRelationId) {
+      setSelectedRelationId(null);
+      return;
+    }
+  }, Boolean(isSearchOpen || isRoadmapOpen || deepDiveConcept || selectedConceptId || selectedRelationId));
 
   const handleCopyShareLink = () => {
     if (typeof window === 'undefined') return;
@@ -631,16 +695,6 @@ export function App() {
             <kbd className="hidden sm:inline-block text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-[#FAFAF8] border border-black/[0.08] text-[#63625C]">
               Ctrl K
             </kbd>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsRoadmapOpen(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-transparent hover:bg-black/[0.04] border border-transparent hover:border-black/[0.07] text-xs font-medium text-[#63625C] hover:text-[#111110] transition-all duration-200 cursor-pointer"
-            title="Ver arquitetura relacional e roadmap multi-utilizador"
-          >
-            <UserCircle2 className="w-4 h-4 text-[#63625C]" />
-            <span className="hidden sm:inline">Workspace</span>
           </button>
         </div>
       </header>

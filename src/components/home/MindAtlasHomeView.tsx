@@ -319,20 +319,20 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
         <section className="atlas-reveal grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-end">
           <div className="lg:col-span-7 space-y-3.5 sm:space-y-4">
             <div className="flex items-center gap-3 text-[10.5px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[#63625C]">
-              <span>Atlas Relacional de Conhecimento</span>
+              <span>Atlas Visual de Conhecimento</span>
               <span className="h-px w-6 sm:w-8 bg-black/15" />
               <span>2 Universos Ativos</span>
             </div>
 
             <h1 className="font-editorial text-[34px] sm:text-[56px] leading-[1.06] sm:leading-[1.04] tracking-[-0.028em] text-[#111110] font-normal">
-              Sistemas complexos,{' '}
-              <span className="italic text-[#4A4944]">desenhados com clareza.</span>
+              Conhecimento complexo,{' '}
+              <span className="italic text-[#4A4944]">visualizado com clareza.</span>
             </h1>
 
             <p className="text-[14.5px] sm:text-[15.5px] text-[#63625C] leading-[1.65] max-w-xl">
-              Uma base de conhecimento visual onde cada tecnologia, protocolo e padrão de
-              arquitetura está ligado num grafo vivo — pensado para compreender, decidir e nunca
-              mais esquecer.
+              O MindAtlas transforma áreas exigentes em mapas visuais, ligações vivas e guias
+              práticos — da arquitetura de tecnologia à alta gastronomia, pensado para compreender
+              de verdade, explorar sem ruído e nunca mais esquecer.
             </p>
           </div>
 
@@ -759,7 +759,7 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
               onClick={onOpenRoadmap}
               className="group inline-flex items-center gap-1.5 text-xs font-medium text-[#63625C] hover:text-[#111110] transition-colors cursor-pointer self-start sm:self-auto"
             >
-              <span>Arquitetura &amp; Roadmap Multi-Utilizador</span>
+              <span>Ver plano de novas edições</span>
               <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </button>
           </div>

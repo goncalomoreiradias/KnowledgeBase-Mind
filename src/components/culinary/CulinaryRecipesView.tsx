@@ -23,6 +23,7 @@ import {
 import { SIGNATURE_RECIPES } from '../../data/culinaryRecipes';
 import { normalizeText } from '../../engine/graphEngine';
 import { useCulinaryState } from '../../hooks/useCulinaryState';
+import { useMobileEdgeSwipeBack } from '../../hooks/useMobileEdgeSwipeBack';
 import type { CulinaryRecipe, RecipeCategory } from '../../types/culinary';
 
 const CATEGORIES: (RecipeCategory | 'Todas' | 'As Minhas' | 'Favoritas')[] = [
@@ -126,6 +127,7 @@ export const CulinaryRecipesView: React.FC<CulinaryRecipesViewProps> = ({
     RecipeCategory | 'Todas' | 'As Minhas' | 'Favoritas'
   >('Todas');
   const [activeRecipeId, setActiveRecipeId] = useState<string | null>(null);
+  useMobileEdgeSwipeBack(() => setActiveRecipeId(null), Boolean(activeRecipeId));
   const [scale, setScale] = useState<number>(1);
   const [checkedIngredients, setCheckedIngredients] = useState<Record<string, boolean>>({});
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>({});

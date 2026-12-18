@@ -18,6 +18,7 @@ import {
 import { CULINARY_TECHNIQUES } from '../../data/culinaryTechniques';
 import { normalizeText } from '../../engine/graphEngine';
 import { useCulinaryState } from '../../hooks/useCulinaryState';
+import { useMobileEdgeSwipeBack } from '../../hooks/useMobileEdgeSwipeBack';
 import type { CulinaryIngredient, IngredientCategory } from '../../types/culinary';
 
 const CATEGORIES: (IngredientCategory | 'Todos')[] = [
@@ -66,7 +67,9 @@ export const CulinaryPantryView: React.FC<CulinaryPantryViewProps> = ({
   const [subCategory, setSubCategory] = useState<string>('Todas');
   const [letter, setLetter] = useState<string>('Todas');
   const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
-  const [selectedId, setSelectedId] = useState<string | null>(ALL_CULINARY_INGREDIENTS[0]?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useMobileEdgeSwipeBack(() => setSelectedId(null), Boolean(selectedId));
 
   const favSet = useMemo(
     () => new Set(state.favoriteIngredientIds),
@@ -489,8 +492,9 @@ export const CulinaryPantryView: React.FC<CulinaryPantryViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}
-                className="p-1.5 rounded-lg bg-white/75 hover:bg-white text-[#5C544D] hover:text-[#1A1512] cursor-pointer lg:hidden"
+                className="p-1.5 rounded-lg bg-white/75 hover:bg-white text-[#5C544D] hover:text-[#1A1512] cursor-pointer shrink-0"
                 aria-label="Fechar ingrediente"
+                title="Fechar painel"
               >
                 <X className="w-4 h-4" />
               </button>
