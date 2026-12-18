@@ -4,11 +4,13 @@ import { CONCEPTS_AI_AND_ENTERPRISE } from './conceptsAiAndEnterprise';
 import { CONCEPTS_ARCHITECT_ACRONYMS } from './conceptsArchitectAcronyms';
 import { CONCEPTS_CLOUD_NATIVE_TOOLS } from './conceptsCloudNativeTools';
 import { CONCEPTS_DATA_DB_MAINFRAME } from './conceptsDataDbMainframe';
+import { CONCEPTS_EXPANSION_FIVE_PILLARS } from './conceptsExpansion';
 import { CONCEPTS_INFRA_NET_SEC } from './conceptsInfraNetSec';
 import { CONCEPTS_INTEGRATION_EIP } from './conceptsIntegrationEip';
 import { CONCEPTS_SILICON_SOFTWARE_DEVOPS } from './conceptsSiliconSoftwareDevOps';
 import { DOMAINS, UNIVERSES } from './domains';
-import { RELATIONS } from './relations';
+import { RELATIONS as BASE_RELATIONS } from './relations';
+import { RELATIONS_EXPANSION_FIVE_PILLARS } from './relationsExpansion';
 import { SUBMAPS } from './submaps';
 import { USE_CASES } from './useCases';
 
@@ -20,7 +22,10 @@ export const ALL_CONCEPTS = [
   ...CONCEPTS_ARCHITECT_ACRONYMS,
   ...CONCEPTS_CLOUD_NATIVE_TOOLS,
   ...CONCEPTS_INTEGRATION_EIP,
+  ...CONCEPTS_EXPANSION_FIVE_PILLARS,
 ];
+
+export const RELATIONS = [...BASE_RELATIONS, ...RELATIONS_EXPANSION_FIVE_PILLARS];
 
 export const knowledgeGraph = new KnowledgeGraphEngine(DOMAINS, ALL_CONCEPTS, RELATIONS);
 
@@ -28,4 +33,4 @@ if (knowledgeGraph.integrityErrors.length > 0) {
   console.warn('[MindAtlas] Relational integrity warnings:', knowledgeGraph.integrityErrors);
 }
 
-export { ACRONYMS, DOMAINS, RELATIONS, SUBMAPS, UNIVERSES, USE_CASES };
+export { ACRONYMS, DOMAINS, SUBMAPS, UNIVERSES, USE_CASES };

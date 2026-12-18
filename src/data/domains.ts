@@ -8,7 +8,7 @@ export const UNIVERSES: KnowledgeUniverse[] = [
     tagline: 'Do chip de silício à Cloud, Apps Móveis, Bases de Dados, IA, Integração e Blueprints',
     status: 'active',
     accentColor: '#111110',
-    conceptCountLabel: '99 conceitos · 34 blueprints',
+    conceptCountLabel: '119 conceitos · 34 blueprints',
   },
   {
     id: 'culinary',
