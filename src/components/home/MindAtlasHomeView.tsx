@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react';
 import { ACRONYMS, ALL_CONCEPTS, RELATIONS, SUBMAPS, USE_CASES } from '../../data';
+import { CULINARY_INGREDIENTS } from '../../data/culinaryIngredients';
+import { SIGNATURE_RECIPES } from '../../data/culinaryRecipes';
+import { CULINARY_TECHNIQUES } from '../../data/culinaryTechniques';
+import { useCulinaryState } from '../../hooks/useCulinaryState';
 import { useLearningState } from '../../hooks/useLearningState';
+import type { CulinaryTab } from '../culinary/CulinaryWorkspaceView';
 
 export type TopicDestinationTab = 'maps' | 'explorer' | 'acronyms' | 'usecases' | 'memory';
 
 interface MindAtlasHomeViewProps {
   onEnterITTopic: (tab?: TopicDestinationTab, submapId?: string) => void;
+  onEnterCulinaryTopic: (tab?: CulinaryTab) => void;
   onQuickSearch: (query: string) => void;
   onOpenRoadmap: () => void;
 }
@@ -66,17 +72,17 @@ const CURATED_PATHWAYS = [
 
 const UPCOMING_EDITIONS = [
   {
-    roman: 'II',
+    roman: 'III',
     title: 'Banca, Mercados & Regulação',
     scope: 'Core bancário, pagamentos SEPA/SWIFT, risco de crédito, Basileia e DORA.',
   },
   {
-    roman: 'III',
+    roman: 'IV',
     title: 'Produto, Estratégia & Negócio',
     scope: 'Product Discovery, modelos de receita, pricing, unit economics e retenção.',
   },
   {
-    roman: 'IV',
+    roman: 'V',
     title: 'Arquitetura Empresarial & Decisão',
     scope: 'Operating models, governação executiva, make vs buy e gestão de portefólio.',
   },
@@ -249,12 +255,14 @@ const AtlasConstellationArt: React.FC<{ activePillar: number | null }> = ({ acti
 
 export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
   onEnterITTopic,
+  onEnterCulinaryTopic,
   onQuickSearch,
   onOpenRoadmap,
 }) => {
   const [heroQuery, setHeroQuery] = useState('');
   const [hoveredPillar, setHoveredPillar] = useState<number | null>(null);
   const { state: learningState } = useLearningState();
+  const { state: culinaryState } = useCulinaryState();
 
   const masteredCount = ALL_CONCEPTS.filter(
     (c) => learningState.conceptMastery[c.id] === 'mastered'
@@ -313,7 +321,7 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
             <div className="flex items-center gap-3 text-[10.5px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[#63625C]">
               <span>Atlas Relacional de Conhecimento</span>
               <span className="h-px w-6 sm:w-8 bg-black/15" />
-              <span>Edição I</span>
+              <span>2 Universos Ativos</span>
             </div>
 
             <h1 className="font-editorial text-[34px] sm:text-[56px] leading-[1.06] sm:leading-[1.04] tracking-[-0.028em] text-[#111110] font-normal">
@@ -512,6 +520,177 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                     <div className="text-[11.5px] text-[#8E8C84]">{pillar.detail}</div>
                   </div>
                   <ArrowUpRight className="w-4 h-4 text-white/25 group-hover:text-[#C9A86A] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0 mt-1" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 2B. EDITION II — CULINÁRIA & GASTRONOMIA (Editorial Luxury Kitchen Folio) */}
+        <section className="atlas-reveal-2">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => onEnterCulinaryTopic('recipes')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onEnterCulinaryTopic('recipes');
+              }
+            }}
+            className="group/culinary relative rounded-[26px] bg-[#1A1512] text-[#FAFAF8] border border-black/10 hover:border-[#D4A843]/55 shadow-[0_24px_64px_-20px_rgba(26,21,18,0.34)] hover:shadow-[0_28px_72px_-18px_rgba(26,21,18,0.46)] transition-all duration-300 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4A843]/60"
+          >
+            {/* Warm Terracotta / Saffron ambient glow */}
+            <div
+              className="pointer-events-none absolute -top-24 left-12 w-96 h-64 rounded-full opacity-25 blur-3xl"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(184,74,46,0.65) 0%, rgba(26,21,18,0) 70%)',
+              }}
+            />
+
+            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 p-5 sm:p-10 items-center">
+              <div className="lg:col-span-7 space-y-5">
+                <div className="flex items-center gap-3 text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#D4A843]">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#B84A2E]" />
+                  <span>Edição II · Universo Disponível</span>
+                </div>
+
+                <div className="space-y-2">
+                  <h2 className="font-editorial text-3xl sm:text-[42px] leading-[1.08] tracking-[-0.02em] font-normal text-[#FAFAF8]">
+                    Culinária &amp; Gastronomia
+                    <span className="block italic text-[#D9CFC2] text-2xl sm:text-[29px] mt-1">
+                      Sabores, técnicas de chef &amp; a tua cozinha
+                    </span>
+                  </h2>
+                  <p className="text-[13.5px] sm:text-[14px] text-[#B3A99E] leading-[1.65] max-w-xl pt-1">
+                    Explora ingredientes pela sua cor e perfil sensorial, domina métodos modernos
+                    (Maillard, Noisette, Reverse Sear, Fumagem), cozinha com temporizador e cria as
+                    tuas próprias receitas ao detalhe.
+                  </p>
+                </div>
+
+                {/* Culinary Color Palette + Tabular Telemetry */}
+                <div className="flex flex-wrap items-center gap-5 pt-3 border-t border-white/[0.08]">
+                  {[
+                    { value: CULINARY_INGREDIENTS.length, label: 'Ingredientes' },
+                    { value: CULINARY_TECHNIQUES.length, label: 'Técnicas' },
+                    {
+                      value: SIGNATURE_RECIPES.length + culinaryState.userRecipes.length,
+                      label: 'Receitas',
+                    },
+                    { value: culinaryState.userRecipes.length, label: 'As Minhas' },
+                  ].map((stat) => (
+                    <div key={stat.label} className="space-y-0.5">
+                      <div className="font-mono text-lg sm:text-xl font-medium tabular-nums text-[#FAFAF8]">
+                        {stat.value}
+                      </div>
+                      <div className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#9E9489]">
+                        {stat.label}
+                      </div>
+                    </div>
+                  ))}
+                  {/* Natural Ingredient Color Dots */}
+                  <div className="hidden sm:flex items-center gap-1.5 ml-auto">
+                    {['#C83E2B', '#C68B2C', '#2D6A4F', '#7A2033', '#3B6E8C', '#4A2C22'].map((c) => (
+                      <span
+                        key={c}
+                        className="w-3 h-3 rounded-full border border-white/25"
+                        style={{ backgroundColor: c }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-1 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnterCulinaryTopic('recipes');
+                    }}
+                    className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#FAFAF8] hover:bg-white text-[#1A1512] text-[13px] font-semibold tracking-[-0.01em] transition-all duration-300 cursor-pointer"
+                  >
+                    <span>Entrar em Culinária</span>
+                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnterCulinaryTopic('kitchen');
+                    }}
+                    className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#D4A843] hover:text-[#E6C77E] transition-colors cursor-pointer"
+                  >
+                    <span>Criar Receita na Minha Cozinha</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Column: Bespoke Michelin Editorial Table Photograph */}
+              <div className="lg:col-span-5">
+                <div className="rounded-2xl overflow-hidden border border-white/[0.12] aspect-[16/10] shadow-xl relative">
+                  <img
+                    src="/images/culinary/hero-culinary.jpg"
+                    alt="Culinária & Gastronomia MindAtlas"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/culinary:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1A1512]/45 via-transparent to-transparent" />
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom 4 Culinary Pillars Strip */}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-white/[0.08] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]"
+            >
+              {(
+                [
+                  {
+                    index: '01',
+                    label: 'Receitas Assinatura',
+                    detail: 'Salgados, churrascos, assados & doces',
+                    tab: 'recipes' as CulinaryTab,
+                  },
+                  {
+                    index: '02',
+                    label: 'Despensa & Sabores',
+                    detail: `${CULINARY_INGREDIENTS.length} ingredientes com cores & pares`,
+                    tab: 'pantry' as CulinaryTab,
+                  },
+                  {
+                    index: '03',
+                    label: 'Técnicas & Ciência',
+                    detail: 'Maillard, Noisette, Reverse Sear & mais',
+                    tab: 'techniques' as CulinaryTab,
+                  },
+                  {
+                    index: '04',
+                    label: 'A Minha Cozinha',
+                    detail: 'Cria receitas com temp., tempo & vel.',
+                    tab: 'kitchen' as CulinaryTab,
+                  },
+                ] as const
+              ).map((p) => (
+                <button
+                  key={p.tab}
+                  type="button"
+                  onClick={() => onEnterCulinaryTopic(p.tab)}
+                  className="group text-left px-6 py-5 hover:bg-white/[0.04] transition-colors duration-300 cursor-pointer flex items-start justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <div className="font-mono text-[10px] tracking-[0.18em] text-[#D4A843]/85">
+                      {p.index}
+                    </div>
+                    <div className="text-[13.5px] font-medium text-[#FAFAF8] group-hover:translate-x-0.5 transition-transform duration-300">
+                      {p.label}
+                    </div>
+                    <div className="text-[11.5px] text-[#9E9489]">{p.detail}</div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-white/25 group-hover:text-[#D4A843] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0 mt-1" />
                 </button>
               ))}
             </div>

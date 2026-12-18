@@ -1,4 +1,4 @@
-export type UniverseId = 'it-tech' | 'banking-finance' | 'product-business';
+export type UniverseId = 'it-tech' | 'culinary' | 'banking-finance' | 'product-business';
 
 export interface KnowledgeUniverse {
   id: UniverseId;

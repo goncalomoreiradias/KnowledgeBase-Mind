@@ -4,16 +4,21 @@ import {
   Brain,
   Briefcase,
   Check,
+  ChefHat,
   ChevronDown,
+  Flame,
   GitFork,
   Home,
   Layers,
   Link2,
   Map as MapIcon,
+  NotebookPen,
   Search,
   UserCircle2,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { knowledgeGraph, SUBMAPS, UNIVERSES, USE_CASES } from './data';
+import type { CulinaryTab } from './components/culinary/CulinaryWorkspaceView';
 import { QuickPreviewDrawer } from './components/detail/QuickPreviewDrawer';
 import { RelationPreviewDrawer } from './components/detail/RelationPreviewDrawer';
 import {
@@ -52,32 +57,49 @@ const ConceptDeepDiveModal = lazy(() =>
 const RoadmapAuthModal = lazy(() =>
   import('./components/modals/RoadmapAuthModal').then((m) => ({ default: m.RoadmapAuthModal }))
 );
+const CulinaryWorkspaceView = lazy(() =>
+  import('./components/culinary/CulinaryWorkspaceView').then((m) => ({
+    default: m.CulinaryWorkspaceView,
+  }))
+);
 
 type AppScreen = 'home' | 'topic';
+type ActiveUniverseId = 'it-tech' | 'culinary';
 type AppTab = TopicDestinationTab;
 
 const VALID_TABS = new Set<AppTab>(['maps', 'explorer', 'acronyms', 'usecases', 'memory']);
+const VALID_CULINARY_TABS = new Set<CulinaryTab>(['recipes', 'pantry', 'techniques', 'kitchen']);
 
 function parseInitialRoute() {
   if (typeof window === 'undefined') {
     return {
       screen: 'home' as AppScreen,
+      universeId: 'it-tech' as ActiveUniverseId,
       tab: 'maps' as AppTab,
+      culinaryTab: 'recipes' as CulinaryTab,
       submapId: SUBMAPS[0].id,
       bpId: USE_CASES[0].id,
       conceptId: null as string | null,
     };
   }
   const params = new URLSearchParams(window.location.search);
-  const tabParam = params.get('tab') as AppTab | null;
+  const universeParam = params.get('universe');
+  const tabParam = params.get('tab');
   const submapParam = params.get('submap');
   const bpParam = params.get('bp');
   const conceptParam = params.get('concept');
 
-  const hasDeepLink = Boolean(tabParam || submapParam || bpParam || conceptParam);
+  const isCulinary = universeParam === 'culinary';
+  const hasDeepLink = Boolean(universeParam || tabParam || submapParam || bpParam || conceptParam);
+
+  const culinaryTab: CulinaryTab =
+    tabParam && VALID_CULINARY_TABS.has(tabParam as CulinaryTab)
+      ? (tabParam as CulinaryTab)
+      : 'recipes';
+
   const tab: AppTab =
-    tabParam && VALID_TABS.has(tabParam)
-      ? tabParam
+    !isCulinary && tabParam && VALID_TABS.has(tabParam as AppTab)
+      ? (tabParam as AppTab)
       : bpParam
       ? 'usecases'
       : 'maps';
@@ -86,11 +108,13 @@ function parseInitialRoute() {
   const bpId =
     bpParam && USE_CASES.some((u) => u.id === bpParam) ? bpParam : USE_CASES[0].id;
   const conceptId =
-    conceptParam && knowledgeGraph.getConcept(conceptParam) ? conceptParam : null;
+    !isCulinary && conceptParam && knowledgeGraph.getConcept(conceptParam) ? conceptParam : null;
 
   return {
     screen: (hasDeepLink ? 'topic' : 'home') as AppScreen,
+    universeId: (isCulinary ? 'culinary' : 'it-tech') as ActiveUniverseId,
     tab,
+    culinaryTab,
     submapId,
     bpId,
     conceptId,
@@ -109,7 +133,13 @@ const ViewLoader = () => (
 export function App() {
   const initialRoute = useMemo(() => parseInitialRoute(), []);
   const [screen, setScreen] = useState<AppScreen>(initialRoute.screen);
+  const [activeUniverseId, setActiveUniverseId] = useState<ActiveUniverseId>(
+    initialRoute.universeId
+  );
   const [activeTab, setActiveTab] = useState<AppTab>(initialRoute.tab);
+  const [activeCulinaryTab, setActiveCulinaryTab] = useState<CulinaryTab>(
+    initialRoute.culinaryTab
+  );
   const [activeSubmapId, setActiveSubmapId] = useState<string>(initialRoute.submapId);
   const [mapDirectionOverrides, setMapDirectionOverrides] = useState<
     Record<string, 'LR' | 'TB'>
@@ -151,13 +181,26 @@ export function App() {
       return;
     }
     const params = new URLSearchParams();
-    params.set('tab', activeTab);
-    if (activeTab === 'maps') params.set('submap', activeSubmapId);
-    if (activeTab === 'usecases') params.set('bp', activeUseCaseId);
-    if (deepDiveConcept) params.set('concept', deepDiveConcept.id);
+    if (activeUniverseId === 'culinary') {
+      params.set('universe', 'culinary');
+      params.set('tab', activeCulinaryTab);
+    } else {
+      params.set('tab', activeTab);
+      if (activeTab === 'maps') params.set('submap', activeSubmapId);
+      if (activeTab === 'usecases') params.set('bp', activeUseCaseId);
+      if (deepDiveConcept) params.set('concept', deepDiveConcept.id);
+    }
     const nextUrl = `${window.location.pathname}?${params.toString()}`;
     window.history.replaceState(null, '', nextUrl);
-  }, [screen, activeTab, activeSubmapId, activeUseCaseId, deepDiveConcept]);
+  }, [
+    screen,
+    activeUniverseId,
+    activeTab,
+    activeCulinaryTab,
+    activeSubmapId,
+    activeUseCaseId,
+    deepDiveConcept,
+  ]);
 
   const handleCopyShareLink = () => {
     if (typeof window === 'undefined') return;
@@ -201,7 +244,8 @@ export function App() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isUniverseMenuOpen]);
 
-  const activeUniverse = UNIVERSES[0];
+  const activeUniverse =
+    UNIVERSES.find((u) => u.id === activeUniverseId) ?? UNIVERSES[0];
 
   const activeSubmap = useMemo(
     () => SUBMAPS.find((s) => s.id === activeSubmapId) ?? SUBMAPS[0],
@@ -243,9 +287,19 @@ export function App() {
 
   const handleEnterITTopic = (tab: AppTab = 'maps', submapId?: string) => {
     if (submapId) setActiveSubmapId(submapId);
+    setActiveUniverseId('it-tech');
     setActiveTab(tab);
     setSelectedConceptId(null);
     setSelectedRelationId(null);
+    setScreen('topic');
+  };
+
+  const handleEnterCulinaryTopic = (tab: CulinaryTab = 'recipes') => {
+    setActiveUniverseId('culinary');
+    setActiveCulinaryTab(tab);
+    setSelectedConceptId(null);
+    setSelectedRelationId(null);
+    setDeepDiveConcept(null);
     setScreen('topic');
   };
 
@@ -272,6 +326,7 @@ export function App() {
     setExplorerFocusConceptId(conceptId);
     setSelectedRelationId(null);
     setSelectedConceptId(conceptId);
+    setActiveUniverseId('it-tech');
     setActiveTab('explorer');
     setScreen('topic');
   };
@@ -280,6 +335,7 @@ export function App() {
     setExplorerFocusConceptId(null);
     setExplorerQuery('');
     setExplorerTag(tag);
+    setActiveUniverseId('it-tech');
     setActiveTab('explorer');
     setScreen('topic');
   };
@@ -288,6 +344,7 @@ export function App() {
     setExplorerFocusConceptId(null);
     setExplorerTag(null);
     setExplorerQuery(query);
+    setActiveUniverseId('it-tech');
     setActiveTab('explorer');
     setScreen('topic');
   };
@@ -355,24 +412,39 @@ export function App() {
                     <div className="space-y-1">
                       {UNIVERSES.map((u) => {
                         const isActive = u.status === 'active';
+                        const isCurrent = u.id === activeUniverseId;
                         return (
                           <button
                             key={u.id}
                             type="button"
-                            onClick={() => setIsUniverseMenuOpen(false)}
+                            onClick={() => {
+                              setIsUniverseMenuOpen(false);
+                              if (u.id === 'it-tech') handleEnterITTopic('maps');
+                              if (u.id === 'culinary') handleEnterCulinaryTopic('recipes');
+                            }}
                             className={`w-full text-left p-2.5 rounded-xl border transition-colors ${
-                              isActive
-                                ? 'bg-[#FAFAF8] border-black/[0.1] cursor-pointer'
-                                : 'bg-transparent border-transparent opacity-55 cursor-default'
+                              isCurrent
+                                ? 'bg-[#121211] text-[#FAFAF8] border-[#121211] cursor-pointer'
+                                : isActive
+                                ? 'bg-[#FAFAF8] hover:bg-black/[0.04] border-black/[0.08] cursor-pointer'
+                                : 'bg-transparent border-transparent opacity-50 cursor-default'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#111110]">
+                              <span
+                                className={`text-xs font-semibold ${
+                                  isCurrent ? 'text-[#FAFAF8]' : 'text-[#111110]'
+                                }`}
+                              >
                                 {u.name}
                               </span>
-                              {isActive ? (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#111110]">
-                                  <Check className="w-3 h-3" /> Ativo
+                              {isCurrent ? (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#C9A86A]">
+                                  <Check className="w-3 h-3" /> Atual
+                                </span>
+                              ) : isActive ? (
+                                <span className="text-[10px] font-mono uppercase tracking-wider text-[#63625C]">
+                                  Abrir →
                                 </span>
                               ) : (
                                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#8C8A82]">
@@ -380,7 +452,11 @@ export function App() {
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] text-[#63625C] mt-1 leading-snug">
+                            <p
+                              className={`text-[11px] mt-1 leading-snug ${
+                                isCurrent ? 'text-[#A8A69E]' : 'text-[#63625C]'
+                              }`}
+                            >
                               {u.tagline}
                             </p>
                           </button>
@@ -394,8 +470,8 @@ export function App() {
           )}
         </div>
 
-        {/* Center Navigation (Desktop PC-first inside top header; moves to Bottom Tab Bar on < md mobile) */}
-        {screen === 'topic' && (
+        {/* Center Navigation (Adapts dynamically to active Universe!) */}
+        {screen === 'topic' && activeUniverseId === 'it-tech' && (
           <nav className="hidden md:flex items-center gap-0.5 bg-black/[0.035] p-1 rounded-xl border border-black/[0.06]">
             <button
               type="button"
@@ -475,6 +551,48 @@ export function App() {
           </nav>
         )}
 
+        {/* Center Navigation for EDITION II: CULINÁRIA & GASTRONOMIA */}
+        {screen === 'topic' && activeUniverseId === 'culinary' && (
+          <nav className="hidden md:flex items-center gap-0.5 bg-black/[0.035] p-1 rounded-xl border border-black/[0.06]">
+            {(
+              [
+                { id: 'recipes' as CulinaryTab, label: 'Receitas', icon: UtensilsCrossed },
+                { id: 'pantry' as CulinaryTab, label: 'Despensa & Sabores', icon: ChefHat },
+                { id: 'techniques' as CulinaryTab, label: 'Técnicas', icon: Flame },
+                { id: 'kitchen' as CulinaryTab, label: 'A Minha Cozinha', icon: NotebookPen },
+              ] as const
+            ).map((item) => {
+              const Icon = item.icon;
+              const isAct = activeCulinaryTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveCulinaryTab(item.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
+                    isAct
+                      ? item.id === 'kitchen'
+                        ? 'bg-[#1A1512] text-[#FAFAF8] shadow-xs'
+                        : 'bg-white text-[#1A1512] shadow-[0_1px_3px_rgba(26,21,18,0.08)]'
+                      : 'text-[#63625C] hover:text-[#1A1512]'
+                  }`}
+                >
+                  <Icon
+                    className={`w-3.5 h-3.5 ${
+                      isAct && item.id === 'kitchen'
+                        ? 'text-[#D4A843]'
+                        : isAct
+                        ? 'text-[#B84A2E]'
+                        : ''
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        )}
+
         {/* Right Utility Actions: Global Search, Copy Deep-Link & Workspace Roadmap */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {screen === 'topic' && (
@@ -531,11 +649,20 @@ export function App() {
       {screen === 'home' ? (
         <MindAtlasHomeView
           onEnterITTopic={handleEnterITTopic}
+          onEnterCulinaryTopic={handleEnterCulinaryTopic}
           onQuickSearch={handleSearchQueryInMindMap}
           onOpenRoadmap={() => setIsRoadmapOpen(true)}
         />
+      ) : activeUniverseId === 'culinary' ? (
+        /* SCREEN 2B: EDITION II — CULINÁRIA & GASTRONOMIA WORKSPACE */
+        <Suspense fallback={<ViewLoader />}>
+          <CulinaryWorkspaceView
+            activeTab={activeCulinaryTab}
+            onChangeTab={setActiveCulinaryTab}
+          />
+        </Suspense>
       ) : (
-        /* SCREEN 2: ACTIVE TOPIC WORKSPACE (IT & TECNOLOGIA) */
+        /* SCREEN 2A: EDITION I — IT & TECNOLOGIA WORKSPACE */
         <div className="flex-1 flex min-h-0 overflow-hidden relative">
           {/* TAB 1: CURATED INTERACTIVE MAPS */}
           {activeTab === 'maps' && (
@@ -784,10 +911,10 @@ export function App() {
         </div>
       )}
 
-      {/* MOBILE BOTTOM NAVIGATION BAR (only < md inside Topic Workspace — PC stays 100% top-bar) */}
-      {screen === 'topic' && (
+      {/* MOBILE BOTTOM NAVIGATION BAR (Adapts dynamically to active Universe!) */}
+      {screen === 'topic' && activeUniverseId === 'it-tech' && (
         <nav
-          aria-label="Navegação móvel"
+          aria-label="Navegação móvel IT"
           className="md:hidden shrink-0 bg-white/95 backdrop-blur-md border-t border-black/[0.08] px-1.5 pt-1.5 pb-1.5 safe-bottom z-30"
         >
           <div className="grid grid-cols-5 gap-1">
@@ -831,6 +958,40 @@ export function App() {
         </nav>
       )}
 
+      {screen === 'topic' && activeUniverseId === 'culinary' && (
+        <nav
+          aria-label="Navegação móvel Culinária"
+          className="md:hidden shrink-0 bg-white/95 backdrop-blur-md border-t border-black/[0.08] px-1.5 pt-1.5 pb-1.5 safe-bottom z-30"
+        >
+          <div className="grid grid-cols-4 gap-1">
+            {[
+              { id: 'recipes' as CulinaryTab, label: 'Receitas', icon: UtensilsCrossed },
+              { id: 'pantry' as CulinaryTab, label: 'Despensa', icon: ChefHat },
+              { id: 'techniques' as CulinaryTab, label: 'Técnicas', icon: Flame },
+              { id: 'kitchen' as CulinaryTab, label: 'Cozinha', icon: NotebookPen },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isAct = activeCulinaryTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveCulinaryTab(item.id)}
+                  className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-all cursor-pointer ${
+                    isAct
+                      ? 'bg-[#1A1512] text-[#FAFAF8]'
+                      : 'text-[#63625C] hover:text-[#1A1512]'
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${isAct ? 'text-[#D4A843]' : ''}`} />
+                  <span className="text-[10px] font-medium leading-none">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+
       {/* TIER 2 CONCEPT FULL DEEP-DIVE MODAL */}
       {deepDiveConcept && (
         <Suspense fallback={null}>
@@ -861,11 +1022,13 @@ export function App() {
           setSelectedRelationId(null);
           setSelectedConceptId(c.id);
           setDeepDiveConcept(c);
+          setActiveUniverseId('it-tech');
           setScreen('topic');
         }}
         onSearchQueryInMindMap={handleSearchQueryInMindMap}
         onSelectUseCase={(uc) => {
           setActiveUseCaseId(uc.id);
+          setActiveUniverseId('it-tech');
           setActiveTab('usecases');
           setScreen('topic');
         }}
