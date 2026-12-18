@@ -1,5 +1,11 @@
 export type MasteryStatus = 'unexplored' | 'review' | 'mastered';
 
+export interface ScenarioAttemptResult {
+  bestScore: number; // 0..100
+  attempts: number;
+  completedAt: string;
+}
+
 export interface LearningState {
   conceptMastery: Record<string, MasteryStatus>;
   bookmarkedConceptIds: string[];
@@ -10,6 +16,32 @@ export interface LearningState {
   totalAnswered: number;
   streakDays: number;
   lastSessionDate: string | null;
+  xp: number;
+  scenarioResults: Record<string, ScenarioAttemptResult>;
+}
+
+export interface ArchitectRank {
+  tier: string;
+  title: string;
+  minXp: number;
+  nextXp: number | null;
+}
+
+export const ARCHITECT_RANKS: ArchitectRank[] = [
+  { tier: 'I', title: 'Explorer', minXp: 0, nextXp: 150 },
+  { tier: 'II', title: 'Associate Architect', minXp: 150, nextXp: 400 },
+  { tier: 'III', title: 'Solution Architect', minXp: 400, nextXp: 800 },
+  { tier: 'IV', title: 'Senior Architect', minXp: 800, nextXp: 1400 },
+  { tier: 'V', title: 'Principal Architect', minXp: 1400, nextXp: 2200 },
+  { tier: 'VI', title: 'Distinguished Fellow', minXp: 2200, nextXp: null },
+];
+
+export function getArchitectRank(xp: number): ArchitectRank {
+  let current = ARCHITECT_RANKS[0];
+  for (const r of ARCHITECT_RANKS) {
+    if (xp >= r.minXp) current = r;
+  }
+  return current;
 }
 
 const STORAGE_KEY = 'mindatlas_learning_state_v1';
@@ -25,6 +57,8 @@ const DEFAULT_STATE: LearningState = {
   totalAnswered: 0,
   streakDays: 0,
   lastSessionDate: null,
+  xp: 0,
+  scenarioResults: {},
 };
 
 function emitChange(): void {
@@ -43,8 +77,20 @@ function getYesterdayIso(): string {
   return d.toISOString().slice(0, 10);
 }
 
+function computeNextStreak(state: LearningState): { streakDays: number; lastSessionDate: string } {
+  const today = getTodayIso();
+  const yesterday = getYesterdayIso();
+  if (state.lastSessionDate === today) {
+    return { streakDays: Math.max(1, state.streakDays), lastSessionDate: today };
+  }
+  if (state.lastSessionDate === yesterday) {
+    return { streakDays: state.streakDays + 1, lastSessionDate: today };
+  }
+  return { streakDays: 1, lastSessionDate: today };
+}
+
 /**
- * Abstracted Learning & Active Memory Repository (LocalStorage for PoC,
+ * Abstracted Learning, Mastery & Gamification Repository (LocalStorage for PoC,
  * designed for 1-to-1 swap with PostgreSQL/Supabase per user_id in Phase 2).
  */
 export const LearningRepository = {
@@ -62,11 +108,14 @@ export const LearningRepository = {
           ? parsed.bookmarkedBlueprintIds
           : [],
         lastReviewedAt: parsed.lastReviewedAt ?? {},
-        sessionsCompleted: typeof parsed.sessionsCompleted === 'number' ? parsed.sessionsCompleted : 0,
+        sessionsCompleted:
+          typeof parsed.sessionsCompleted === 'number' ? parsed.sessionsCompleted : 0,
         totalCorrect: typeof parsed.totalCorrect === 'number' ? parsed.totalCorrect : 0,
         totalAnswered: typeof parsed.totalAnswered === 'number' ? parsed.totalAnswered : 0,
         streakDays: typeof parsed.streakDays === 'number' ? parsed.streakDays : 0,
         lastSessionDate: parsed.lastSessionDate ?? null,
+        xp: typeof parsed.xp === 'number' ? parsed.xp : 0,
+        scenarioResults: parsed.scenarioResults ?? {},
       };
     } catch {
       return { ...DEFAULT_STATE };
@@ -81,20 +130,43 @@ export const LearningRepository = {
 
   setConceptMastery(conceptId: string, status: MasteryStatus): LearningState {
     const state = this.getState();
+    const prev = state.conceptMastery[conceptId] ?? 'unexplored';
     const nextMastery = { ...state.conceptMastery };
     if (status === 'unexplored') {
       delete nextMastery[conceptId];
     } else {
       nextMastery[conceptId] = status;
     }
-    const nextReviewed = {
-      ...state.lastReviewedAt,
-      [conceptId]: new Date().toISOString(),
-    };
+    const xpGain = status === 'mastered' && prev !== 'mastered' ? 15 : 0;
+    return this.saveState({
+      ...state,
+      conceptMastery: nextMastery,
+      lastReviewedAt: {
+        ...state.lastReviewedAt,
+        [conceptId]: new Date().toISOString(),
+      },
+      xp: state.xp + xpGain,
+    });
+  },
+
+  setManyConceptsMastered(conceptIds: string[]): LearningState {
+    const state = this.getState();
+    const nextMastery = { ...state.conceptMastery };
+    const nextReviewed = { ...state.lastReviewedAt };
+    const now = new Date().toISOString();
+    let xpGain = 0;
+    for (const id of conceptIds) {
+      if (nextMastery[id] !== 'mastered') {
+        xpGain += 15;
+      }
+      nextMastery[id] = 'mastered';
+      nextReviewed[id] = now;
+    }
     return this.saveState({
       ...state,
       conceptMastery: nextMastery,
       lastReviewedAt: nextReviewed,
+      xp: state.xp + xpGain,
     });
   },
 
@@ -122,27 +194,50 @@ export const LearningRepository = {
     });
   },
 
-  recordSessionResult(correct: number, answered: number): LearningState {
+  recordSessionResult(correct: number, answered: number, bonusXp = 0): LearningState {
     const state = this.getState();
-    const today = getTodayIso();
-    const yesterday = getYesterdayIso();
-
-    let nextStreak = state.streakDays;
-    if (state.lastSessionDate === today) {
-      nextStreak = Math.max(1, state.streakDays);
-    } else if (state.lastSessionDate === yesterday) {
-      nextStreak = state.streakDays + 1;
-    } else {
-      nextStreak = 1;
-    }
+    const streak = computeNextStreak(state);
+    const xpGain = correct * 15 + bonusXp;
 
     return this.saveState({
       ...state,
       sessionsCompleted: state.sessionsCompleted + 1,
       totalCorrect: state.totalCorrect + correct,
       totalAnswered: state.totalAnswered + answered,
-      streakDays: nextStreak,
-      lastSessionDate: today,
+      streakDays: streak.streakDays,
+      lastSessionDate: streak.lastSessionDate,
+      xp: state.xp + xpGain,
+    });
+  },
+
+  recordScenarioResult(
+    scenarioId: string,
+    scorePct: number,
+    correctPoints: number,
+    totalPoints: number,
+    xpEarned: number
+  ): LearningState {
+    const state = this.getState();
+    const streak = computeNextStreak(state);
+    const prev = state.scenarioResults[scenarioId];
+    const nextResult: ScenarioAttemptResult = {
+      bestScore: Math.max(prev?.bestScore ?? 0, scorePct),
+      attempts: (prev?.attempts ?? 0) + 1,
+      completedAt: new Date().toISOString(),
+    };
+
+    return this.saveState({
+      ...state,
+      sessionsCompleted: state.sessionsCompleted + 1,
+      totalCorrect: state.totalCorrect + correctPoints,
+      totalAnswered: state.totalAnswered + totalPoints,
+      streakDays: streak.streakDays,
+      lastSessionDate: streak.lastSessionDate,
+      xp: state.xp + xpEarned,
+      scenarioResults: {
+        ...state.scenarioResults,
+        [scenarioId]: nextResult,
+      },
     });
   },
 };

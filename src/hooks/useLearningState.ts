@@ -38,6 +38,10 @@ export function useLearningState() {
     setState(LearningRepository.setConceptMastery(conceptId, status));
   }, []);
 
+  const setManyConceptsMastered = useCallback((conceptIds: string[]) => {
+    setState(LearningRepository.setManyConceptsMastered(conceptIds));
+  }, []);
+
   const toggleConceptBookmark = useCallback((conceptId: string) => {
     setState(LearningRepository.toggleConceptBookmark(conceptId));
   }, []);
@@ -46,9 +50,33 @@ export function useLearningState() {
     setState(LearningRepository.toggleBlueprintBookmark(blueprintId));
   }, []);
 
-  const recordSessionResult = useCallback((correct: number, answered: number) => {
-    setState(LearningRepository.recordSessionResult(correct, answered));
-  }, []);
+  const recordSessionResult = useCallback(
+    (correct: number, answered: number, bonusXp = 0) => {
+      setState(LearningRepository.recordSessionResult(correct, answered, bonusXp));
+    },
+    []
+  );
+
+  const recordScenarioResult = useCallback(
+    (
+      scenarioId: string,
+      scorePct: number,
+      correctPoints: number,
+      totalPoints: number,
+      xpEarned: number
+    ) => {
+      setState(
+        LearningRepository.recordScenarioResult(
+          scenarioId,
+          scorePct,
+          correctPoints,
+          totalPoints,
+          xpEarned
+        )
+      );
+    },
+    []
+  );
 
   return {
     state,
@@ -56,8 +84,10 @@ export function useLearningState() {
     isConceptBookmarked,
     isBlueprintBookmarked,
     setConceptMastery,
+    setManyConceptsMastered,
     toggleConceptBookmark,
     toggleBlueprintBookmark,
     recordSessionResult,
+    recordScenarioResult,
   };
 }
