@@ -458,8 +458,8 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                     onClick={() => onSelectConcept(concept.id)}
                     className={`group rounded-2xl bg-white border p-4 transition-all cursor-pointer flex flex-col justify-between ${
                       isSelected
-                        ? 'border-indigo-500 ring-4 ring-indigo-500/10 shadow-md'
-                        : 'border-slate-200 hover:border-indigo-300 hover:shadow-md'
+                        ? 'border-[#111110] ring-4 ring-black/[0.08] shadow-md'
+                        : 'border-black/[0.09] hover:border-black/[0.25] hover:shadow-md'
                     }`}
                   >
                     <div>
@@ -482,7 +482,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                             >
                               {domain.shortName}
                             </span>
-                            <h4 className="text-sm font-extrabold text-slate-900 truncate group-hover:text-indigo-700">
+                            <h4 className="text-sm font-semibold text-[#111110] truncate">
                               {concept.name}
                             </h4>
                           </div>
@@ -537,7 +537,7 @@ export const DictionaryMindMapView: React.FC<DictionaryMindMapViewProps> = ({
                             onQueryChange(concept.shortName);
                             onSelectConcept(concept.id);
                           }}
-                          className="text-[11px] font-semibold px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer"
+                          className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#121211] text-[#FAFAF8] hover:bg-[#262624] cursor-pointer"
                         >
                           Mind-Map
                         </button>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookA,
   Brain,
@@ -8,16 +8,14 @@ import {
   GitFork,
   Home,
   Layers,
+  Link2,
   Map as MapIcon,
   Search,
   UserCircle2,
 } from 'lucide-react';
 import { knowledgeGraph, SUBMAPS, UNIVERSES, USE_CASES } from './data';
-import { AcronymsHubView } from './components/acronyms/AcronymsHubView';
-import { ConceptDeepDiveModal } from './components/detail/ConceptDeepDiveModal';
 import { QuickPreviewDrawer } from './components/detail/QuickPreviewDrawer';
 import { RelationPreviewDrawer } from './components/detail/RelationPreviewDrawer';
-import { DictionaryMindMapView } from './components/explorer/DictionaryMindMapView';
 import {
   MindAtlasHomeView,
   type TopicDestinationTab,
@@ -25,20 +23,94 @@ import {
 import { BrandMark } from './components/icons/BrandMark';
 import { ConceptIcon } from './components/icons/ConceptIcon';
 import { KnowledgeMapCanvas } from './components/map/KnowledgeMapCanvas';
-import { ActiveMemoryView } from './components/memory/ActiveMemoryView';
-import { RoadmapAuthModal } from './components/modals/RoadmapAuthModal';
 import { CommandSearchModal } from './components/search/CommandSearchModal';
-import { UseCasesStudioView } from './components/usecases/UseCasesStudioView';
 import { useLearningState } from './hooks/useLearningState';
 import type { Concept } from './types/schema';
+
+// Code-split heavy views & modals for faster initial load (especially on mobile)
+const AcronymsHubView = lazy(() =>
+  import('./components/acronyms/AcronymsHubView').then((m) => ({ default: m.AcronymsHubView }))
+);
+const DictionaryMindMapView = lazy(() =>
+  import('./components/explorer/DictionaryMindMapView').then((m) => ({
+    default: m.DictionaryMindMapView,
+  }))
+);
+const UseCasesStudioView = lazy(() =>
+  import('./components/usecases/UseCasesStudioView').then((m) => ({
+    default: m.UseCasesStudioView,
+  }))
+);
+const ActiveMemoryView = lazy(() =>
+  import('./components/memory/ActiveMemoryView').then((m) => ({ default: m.ActiveMemoryView }))
+);
+const ConceptDeepDiveModal = lazy(() =>
+  import('./components/detail/ConceptDeepDiveModal').then((m) => ({
+    default: m.ConceptDeepDiveModal,
+  }))
+);
+const RoadmapAuthModal = lazy(() =>
+  import('./components/modals/RoadmapAuthModal').then((m) => ({ default: m.RoadmapAuthModal }))
+);
 
 type AppScreen = 'home' | 'topic';
 type AppTab = TopicDestinationTab;
 
+const VALID_TABS = new Set<AppTab>(['maps', 'explorer', 'acronyms', 'usecases', 'memory']);
+
+function parseInitialRoute() {
+  if (typeof window === 'undefined') {
+    return {
+      screen: 'home' as AppScreen,
+      tab: 'maps' as AppTab,
+      submapId: SUBMAPS[0].id,
+      bpId: USE_CASES[0].id,
+      conceptId: null as string | null,
+    };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const tabParam = params.get('tab') as AppTab | null;
+  const submapParam = params.get('submap');
+  const bpParam = params.get('bp');
+  const conceptParam = params.get('concept');
+
+  const hasDeepLink = Boolean(tabParam || submapParam || bpParam || conceptParam);
+  const tab: AppTab =
+    tabParam && VALID_TABS.has(tabParam)
+      ? tabParam
+      : bpParam
+      ? 'usecases'
+      : 'maps';
+  const submapId =
+    submapParam && SUBMAPS.some((s) => s.id === submapParam) ? submapParam : SUBMAPS[0].id;
+  const bpId =
+    bpParam && USE_CASES.some((u) => u.id === bpParam) ? bpParam : USE_CASES[0].id;
+  const conceptId =
+    conceptParam && knowledgeGraph.getConcept(conceptParam) ? conceptParam : null;
+
+  return {
+    screen: (hasDeepLink ? 'topic' : 'home') as AppScreen,
+    tab,
+    submapId,
+    bpId,
+    conceptId,
+  };
+}
+
+const ViewLoader = () => (
+  <div className="flex-1 flex items-center justify-center bg-[#FAFAF8]">
+    <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-[0.16em] text-[#8C8A82]">
+      <span className="w-2 h-2 rounded-full bg-[#C9A86A] atlas-pulse-subtle" />
+      <span>A carregar vista...</span>
+    </div>
+  </div>
+);
+
 export function App() {
-  const [screen, setScreen] = useState<AppScreen>('home');
-  const [activeTab, setActiveTab] = useState<AppTab>('maps');
-  const [activeSubmapId, setActiveSubmapId] = useState<string>(SUBMAPS[0].id);
+  const initialRoute = useMemo(() => parseInitialRoute(), []);
+  const [screen, setScreen] = useState<AppScreen>(initialRoute.screen);
+  const [activeTab, setActiveTab] = useState<AppTab>(initialRoute.tab);
+  const [activeSubmapId, setActiveSubmapId] = useState<string>(initialRoute.submapId);
   const [mapDirectionOverrides, setMapDirectionOverrides] = useState<
     Record<string, 'LR' | 'TB'>
   >({});
@@ -48,9 +120,13 @@ export function App() {
   const universeMenuRef = useRef<HTMLDivElement>(null);
 
   // Two-tier concept & clickable relation selection state
-  const [selectedConceptId, setSelectedConceptId] = useState<string | null>(null);
+  const [selectedConceptId, setSelectedConceptId] = useState<string | null>(
+    initialRoute.conceptId
+  );
   const [selectedRelationId, setSelectedRelationId] = useState<string | null>(null);
-  const [deepDiveConcept, setDeepDiveConcept] = useState<Concept | null>(null);
+  const [deepDiveConcept, setDeepDiveConcept] = useState<Concept | null>(() =>
+    initialRoute.conceptId ? knowledgeGraph.getConcept(initialRoute.conceptId) ?? null : null
+  );
 
   // Dictionary & Mind-Map Explorer state
   const [explorerQuery, setExplorerQuery] = useState<string>('');
@@ -58,11 +134,37 @@ export function App() {
   const [explorerFocusConceptId, setExplorerFocusConceptId] = useState<string | null>(null);
 
   // Use Cases Studio state
-  const [activeUseCaseId, setActiveUseCaseId] = useState<string>(USE_CASES[0].id);
+  const [activeUseCaseId, setActiveUseCaseId] = useState<string>(initialRoute.bpId);
 
-  // Modals
+  // Modals & Share feedback
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  // Sync URL cleanly for instant deep-link sharing (Zero full-page reload)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (screen === 'home') {
+      if (window.location.search) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+      return;
+    }
+    const params = new URLSearchParams();
+    params.set('tab', activeTab);
+    if (activeTab === 'maps') params.set('submap', activeSubmapId);
+    if (activeTab === 'usecases') params.set('bp', activeUseCaseId);
+    if (deepDiveConcept) params.set('concept', deepDiveConcept.id);
+    const nextUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.replaceState(null, '', nextUrl);
+  }, [screen, activeTab, activeSubmapId, activeUseCaseId, deepDiveConcept]);
+
+  const handleCopyShareLink = () => {
+    if (typeof window === 'undefined') return;
+    navigator.clipboard?.writeText(window.location.href).catch(() => {});
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2200);
+  };
 
   // Personal Active Memory / Mastery telemetry
   const { state: learningState } = useLearningState();
@@ -373,8 +475,33 @@ export function App() {
           </nav>
         )}
 
-        {/* Right Utility Actions: Global Search & Workspace Roadmap */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right Utility Actions: Global Search, Copy Deep-Link & Workspace Roadmap */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {screen === 'topic' && (
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all duration-200 cursor-pointer ${
+                linkCopied
+                  ? 'bg-[#121211] text-[#C9A86A] border-[#121211]'
+                  : 'bg-white hover:bg-black/[0.03] border-black/[0.08] text-[#63625C] hover:text-[#111110]'
+              }`}
+              title="Copiar link direto para partilhar esta vista"
+            >
+              {linkCopied ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span className="hidden lg:inline">Link copiado</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span className="hidden xl:inline">Partilhar</span>
+                </>
+              )}
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
@@ -577,52 +704,60 @@ export function App() {
 
           {/* TAB 2: DICTIONARY & DYNAMIC MIND-MAP DRILL-DOWN EXPLORER */}
           {activeTab === 'explorer' && (
-            <DictionaryMindMapView
-              query={explorerQuery}
-              onQueryChange={setExplorerQuery}
-              activeTag={explorerTag}
-              onActiveTagChange={setExplorerTag}
-              focusConceptId={explorerFocusConceptId}
-              onClearFocusConcept={() => setExplorerFocusConceptId(null)}
-              selectedConceptId={selectedConceptId}
-              selectedRelationId={selectedRelationId}
-              onSelectConcept={handleSelectConcept}
-              onSelectRelation={handleSelectRelation}
-              onOpenDeepDive={(c) => setDeepDiveConcept(c)}
-            />
+            <Suspense fallback={<ViewLoader />}>
+              <DictionaryMindMapView
+                query={explorerQuery}
+                onQueryChange={setExplorerQuery}
+                activeTag={explorerTag}
+                onActiveTagChange={setExplorerTag}
+                focusConceptId={explorerFocusConceptId}
+                onClearFocusConcept={() => setExplorerFocusConceptId(null)}
+                selectedConceptId={selectedConceptId}
+                selectedRelationId={selectedRelationId}
+                onSelectConcept={handleSelectConcept}
+                onSelectRelation={handleSelectRelation}
+                onOpenDeepDive={(c) => setDeepDiveConcept(c)}
+              />
+            </Suspense>
           )}
 
           {/* TAB 3: SIGLAS & ACRÓNIMOS PARA SOLUTION ARCHITECTS */}
           {activeTab === 'acronyms' && (
-            <AcronymsHubView
-              onSelectConcept={handleSelectConcept}
-              onOpenDeepDive={(c) => setDeepDiveConcept(c)}
-              onExploreMindMap={handleExploreMindMapForConcept}
-              onOpenSaSubmap={() => handleEnterITTopic('maps', 'sa-acronyms-core')}
-              onOpenSubmap={(submapId) => handleEnterITTopic('maps', submapId)}
-            />
+            <Suspense fallback={<ViewLoader />}>
+              <AcronymsHubView
+                onSelectConcept={handleSelectConcept}
+                onOpenDeepDive={(c) => setDeepDiveConcept(c)}
+                onExploreMindMap={handleExploreMindMapForConcept}
+                onOpenSaSubmap={() => handleEnterITTopic('maps', 'sa-acronyms-core')}
+                onOpenSubmap={(submapId) => handleEnterITTopic('maps', submapId)}
+              />
+            </Suspense>
           )}
 
           {/* TAB 4: BLUEPRINTS STUDIO */}
           {activeTab === 'usecases' && (
-            <UseCasesStudioView
-              activeUseCaseId={activeUseCaseId}
-              onChangeUseCaseId={setActiveUseCaseId}
-              onSelectConcept={handleSelectConcept}
-            />
+            <Suspense fallback={<ViewLoader />}>
+              <UseCasesStudioView
+                activeUseCaseId={activeUseCaseId}
+                onChangeUseCaseId={setActiveUseCaseId}
+                onSelectConcept={handleSelectConcept}
+              />
+            </Suspense>
           )}
 
           {/* TAB 5: ACTIVE MEMORY, MASTERY & PROJECT BOOKMARKS */}
           {activeTab === 'memory' && (
-            <ActiveMemoryView
-              onSelectConcept={handleSelectConcept}
-              onOpenDeepDive={(c) => setDeepDiveConcept(c)}
-              onOpenSubmap={(submapId) => handleEnterITTopic('maps', submapId)}
-              onOpenBlueprint={(bpId) => {
-                setActiveUseCaseId(bpId);
-                setActiveTab('usecases');
-              }}
-            />
+            <Suspense fallback={<ViewLoader />}>
+              <ActiveMemoryView
+                onSelectConcept={handleSelectConcept}
+                onOpenDeepDive={(c) => setDeepDiveConcept(c)}
+                onOpenSubmap={(submapId) => handleEnterITTopic('maps', submapId)}
+                onOpenBlueprint={(bpId) => {
+                  setActiveUseCaseId(bpId);
+                  setActiveTab('usecases');
+                }}
+              />
+            </Suspense>
           )}
 
           {/* TIER 1 CONCEPT QUICK PREVIEW DRAWER */}
@@ -698,21 +833,23 @@ export function App() {
 
       {/* TIER 2 CONCEPT FULL DEEP-DIVE MODAL */}
       {deepDiveConcept && (
-        <ConceptDeepDiveModal
-          concept={deepDiveConcept}
-          onClose={() => setDeepDiveConcept(null)}
-          onNavigateConcept={(id) => {
-            const next = knowledgeGraph.getConcept(id);
-            if (next) {
-              setSelectedRelationId(null);
-              setSelectedConceptId(id);
-              setDeepDiveConcept(next);
-            }
-          }}
-          onExploreMindMap={handleExploreMindMapForConcept}
-          onSearchTag={handleSearchTagInMindMap}
-          onOpenSubmap={(submapId) => handleEnterITTopic('maps', submapId)}
-        />
+        <Suspense fallback={null}>
+          <ConceptDeepDiveModal
+            concept={deepDiveConcept}
+            onClose={() => setDeepDiveConcept(null)}
+            onNavigateConcept={(id) => {
+              const next = knowledgeGraph.getConcept(id);
+              if (next) {
+                setSelectedRelationId(null);
+                setSelectedConceptId(id);
+                setDeepDiveConcept(next);
+              }
+            }}
+            onExploreMindMap={handleExploreMindMapForConcept}
+            onSearchTag={handleSearchTagInMindMap}
+            onOpenSubmap={(submapId) => handleEnterITTopic('maps', submapId)}
+          />
+        </Suspense>
       )}
 
       {/* GLOBAL COMMAND SEARCH MODAL (Ctrl+K) */}
@@ -735,10 +872,14 @@ export function App() {
       />
 
       {/* SCALABILITY & MULTI-UNIVERSE ROADMAP MODAL */}
-      <RoadmapAuthModal
-        isOpen={isRoadmapOpen}
-        onClose={() => setIsRoadmapOpen(false)}
-      />
+      {isRoadmapOpen && (
+        <Suspense fallback={null}>
+          <RoadmapAuthModal
+            isOpen={isRoadmapOpen}
+            onClose={() => setIsRoadmapOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

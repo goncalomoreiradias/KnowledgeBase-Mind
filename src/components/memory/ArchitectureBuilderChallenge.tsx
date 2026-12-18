@@ -724,6 +724,69 @@ export const ArchitectureBuilderChallenge: React.FC<ArchitectureBuilderChallenge
               </div>
             </div>
 
+            {/* Visual Side-by-Side Flow Comparator (when score < 100%) */}
+            {evaluation.scorePct < 100 && (
+              <div className="rounded-2xl bg-[#FAFAF8] border border-black/[0.09] p-4 sm:p-5 space-y-3.5">
+                <div className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#7D5B1C] font-semibold">
+                  Comparador Visual · A Tua Solução vs Solução Ideal de Referência
+                </div>
+
+                {/* Row 1: User's Solution */}
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#8C8A82]">
+                    A tua montagem
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    {evaluation.slotResults.map(({ slot, placedCard, isCorrect }, i) => (
+                      <React.Fragment key={`mine-${slot.id}`}>
+                        <div
+                          className={`flex-1 rounded-xl border px-3 py-2 text-xs flex items-center justify-between gap-2 ${
+                            isCorrect
+                              ? 'bg-white border-black/[0.12] text-[#111110]'
+                              : 'bg-rose-50 border-rose-300 text-rose-900'
+                          }`}
+                        >
+                          <span className="font-medium truncate">
+                            {i + 1}. {placedCard?.label ?? '—'}
+                          </span>
+                          {isCorrect ? (
+                            <Check className="w-3.5 h-3.5 text-[#C9A86A] shrink-0" />
+                          ) : (
+                            <X className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                          )}
+                        </div>
+                        {i < evaluation.slotResults.length - 1 && (
+                          <ArrowRight className="w-3.5 h-3.5 text-black/25 hidden sm:block shrink-0" />
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Row 2: Ideal Reference Solution */}
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-[#111110]">
+                    Arquitetura Ideal de Referência
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    {evaluation.slotResults.map(({ slot, correctCard }, i) => (
+                      <React.Fragment key={`ideal-${slot.id}`}>
+                        <div className="flex-1 rounded-xl bg-[#121211] text-[#FAFAF8] border border-[#121211] px-3 py-2 text-xs flex items-center justify-between gap-2">
+                          <span className="font-medium truncate">
+                            {i + 1}. {correctCard.label}
+                          </span>
+                          <Check className="w-3.5 h-3.5 text-[#C9A86A] shrink-0" />
+                        </div>
+                        {i < evaluation.slotResults.length - 1 && (
+                          <ArrowRight className="w-3.5 h-3.5 text-[#C9A86A] hidden sm:block shrink-0" />
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Step-by-Step Architectural Critique */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {evaluation.slotResults.map(({ slot, placedCard, correctCard, isCorrect }) => (

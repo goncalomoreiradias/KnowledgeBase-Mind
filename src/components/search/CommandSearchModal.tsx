@@ -206,7 +206,7 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
                             onSelectConceptDeepDive(concept);
                             onClose();
                           }}
-                          className="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 cursor-pointer"
+                          className="text-[11px] font-medium px-2 py-1 rounded-lg bg-[#FAFAF8] hover:bg-[#121211] text-[#3F3E3A] hover:text-[#FAFAF8] border border-black/[0.08] cursor-pointer"
                         >
                           Ler
                         </button>
@@ -270,7 +270,7 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
                       onSearchQueryInMindMap(tag);
                       onClose();
                     }}
-                    className="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-800 cursor-pointer"
+                    className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#FAFAF8] hover:bg-[#121211] text-[#4A4944] hover:text-[#FAFAF8] border border-black/[0.08] cursor-pointer"
                   >
                     #{tag}
                   </button>

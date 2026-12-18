@@ -65,7 +65,7 @@ export const RoadmapAuthModal: React.FC<RoadmapAuthModalProps> = ({ isOpen, onCl
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="rounded-xl border border-slate-200 p-4">
               <div className="flex items-center gap-2 text-xs font-extrabold text-slate-900 mb-1.5">
-                <Database className="w-4 h-4 text-indigo-600" />
+                <Database className="w-4 h-4 text-[#C9A86A]" />
                 Schema Relacional PostgreSQL Pronto
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -75,7 +75,7 @@ export const RoadmapAuthModal: React.FC<RoadmapAuthModalProps> = ({ isOpen, onCl
 
             <div className="rounded-xl border border-slate-200 p-4">
               <div className="flex items-center gap-2 text-xs font-extrabold text-slate-900 mb-1.5">
-                <Users className="w-4 h-4 text-violet-600" />
+                <Users className="w-4 h-4 text-[#111110]" />
                 Autenticação Google (OAuth2 / OIDC)
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -85,7 +85,7 @@ export const RoadmapAuthModal: React.FC<RoadmapAuthModalProps> = ({ isOpen, onCl
           </div>
 
           <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+            <ShieldCheck className="w-5 h-5 text-[#C9A86A] shrink-0 mt-0.5" />
             <div className="text-xs text-slate-600 leading-relaxed">
               <strong className="text-slate-900">Próxima fase sugerida após validar este PoC:</strong>{' '}
               Ligar a uma instância PostgreSQL (Supabase ou Cloud SQL) + Google OAuth, adicionar edição colaborativa de novos conceitos/sub-mapas por curadores e expandir para novos domínios além de IT (ex: Regulação Bancária, Produto, Finanças).
@@ -99,7 +99,7 @@ export const RoadmapAuthModal: React.FC<RoadmapAuthModalProps> = ({ isOpen, onCl
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#121211] hover:bg-[#262624] text-[#FAFAF8] text-xs font-medium cursor-pointer"
             >
               Continuar a Explorar
             </button>

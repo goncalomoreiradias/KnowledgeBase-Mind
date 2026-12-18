@@ -1,4 +1,5 @@
 import type { ConceptIconName } from '../types/schema';
+import { EXTRA_ARCHITECTURE_CHALLENGES } from './architectureChallengesExtra';
 
 export interface ChallengeAnchor {
   title: string;
@@ -1601,4 +1602,5 @@ export const ARCHITECTURE_CHALLENGES: ArchitectureChallenge[] = [
     linkedBlueprintId: 'bp-strangler-fig-monolith',
     linkedConceptIds: ['soa-esb-bff-ddd', 'microservices', 'cicd-devops', 'api-gateway', 'cdc'],
   },
+  ...EXTRA_ARCHITECTURE_CHALLENGES,
 ];

@@ -29,7 +29,7 @@ function renderInlineTokens(line: string, keyPrefix: string): React.ReactNode[] 
       return (
         <code
           key={key}
-          className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-slate-100/90 text-indigo-800 border border-slate-200/80"
+          className="font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-black/[0.05] text-[#111110] border border-black/[0.08]"
         >
           {part.slice(1, -1)}
         </code>
@@ -63,7 +63,7 @@ export const RichText: React.FC<RichTextProps> = ({ text, className = '' }) => {
         if (isBullet) {
           return (
             <div key={i} className="flex items-start gap-2 pl-0.5">
-              <span className="text-indigo-500 font-bold shrink-0">•</span>
+              <span className="text-[#C9A86A] font-bold shrink-0">·</span>
               <span>{renderInlineTokens(trimmed.slice(2), `b-${i}`)}</span>
             </div>
           );
