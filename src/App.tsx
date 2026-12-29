@@ -78,10 +78,21 @@ const EngineeringLabView = lazy(() =>
 type AppScreen = 'home' | 'topic';
 type ActiveUniverseId = 'it-tech' | 'banking-finance';
 type AppTab = TopicDestinationTab;
-type ITRoleTrack = 'all' | 'starter' | 'swe' | 'sre' | 'data-ai' | 'architect';
+type ITRoleTrack = 'all' | 'real-cases' | 'starter' | 'swe' | 'sre' | 'data-ai' | 'architect';
 
 const IT_ROLE_TRACKS: { id: ITRoleTrack; label: string; submapIds?: string[] }[] = [
   { id: 'all', label: 'Todos' },
+  {
+    id: 'real-cases',
+    label: 'Casos Reais',
+    submapIds: [
+      'case-energy-smartgrid',
+      'case-telco-iptv-5g',
+      'case-digital-banking-fraud',
+      'case-retail-omnichannel',
+      'case-industry-mobility-health',
+    ],
+  },
   {
     id: 'starter',
     label: 'Início / PM',
@@ -105,7 +116,19 @@ const IT_ROLE_TRACKS: { id: ITRoleTrack; label: string; submapIds?: string[] }[]
   {
     id: 'architect',
     label: 'Architect / Staff',
-    submapIds: ['sa-acronyms-core', 'distributed-systems-internals', 'eip-integration', 'sre-resilience-finops', 'cloud-onprem', 'ai-production-engineering', 'enterprise-business-apps'],
+    submapIds: [
+      'sa-acronyms-core',
+      'distributed-systems-internals',
+      'eip-integration',
+      'sre-resilience-finops',
+      'cloud-onprem',
+      'ai-production-engineering',
+      'case-energy-smartgrid',
+      'case-telco-iptv-5g',
+      'case-digital-banking-fraud',
+      'case-retail-omnichannel',
+      'case-industry-mobility-health',
+    ],
   },
 ];
 

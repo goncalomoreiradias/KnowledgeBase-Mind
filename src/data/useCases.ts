@@ -4,6 +4,8 @@ import { EXCELLENCE_BLUEPRINTS } from './blueprintsExcellence';
 import { EXPANSION_BLUEPRINTS_A } from './blueprintsExpansionA';
 import { EXPANSION_BLUEPRINTS_B } from './blueprintsExpansionB';
 import { INTEGRATION_BLUEPRINTS } from './blueprintsIntegration';
+import { MULTI_SECTOR_BLUEPRINTS_A } from './blueprintsMultiSectorPartA';
+import { MULTI_SECTOR_BLUEPRINTS_B } from './blueprintsMultiSectorPartB';
 
 const CORE_BLUEPRINTS: UseCase[] = [
   {
@@ -1503,6 +1505,10 @@ export const USE_CASES: UseCase[] = [
   EXPANSION_BLUEPRINTS_B[4], // ERP Clean Core (SAP S/4HANA)
   EXPANSION_BLUEPRINTS_B[5], // Hiperautomação (BPM + Agentes IA + RPA)
   CROSS_INDUSTRY_BLUEPRINTS[4], // IoT Industrial, Edge & Telemetria
+
+  // Multi-Setor & Edge Cases Avançados (12)
+  ...MULTI_SECTOR_BLUEPRINTS_A,
+  ...MULTI_SECTOR_BLUEPRINTS_B,
 ];
 
 export const BLUEPRINTS = USE_CASES;

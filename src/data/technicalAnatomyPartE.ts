@@ -660,4 +660,327 @@ X-Signature: t=1766057120,v1=7a9c4e2f8b...
       'Assume sempre que Webhooks chegam duplicados e fora de ordem — guarda o `event_id` e compara timestamps/versões de estado antes de sobrescrever.',
     ],
   },
+
+  // --- 7 Cross-Sector Raw-Material IT Concepts (Wire-Level X-Rays) ---
+  'iot-mqtt-scada-edge': {
+    conceptId: 'iot-mqtt-scada-edge',
+    headline: 'Como um contador inteligente ou PLC envia telemetria via MQTT v5 + mTLS sem expor a rede OT',
+    realScenario:
+      'Um concentrador de subestação (ex: EDP / E-REDES) ou gateway de fábrica (Autoeuropa) agrega 500 sensores via Modbus/OPC-UA e envia telemetria cifrada para a Cloud.',
+    concreteStack: 'PLC/Smart Meter → Edge Gateway (OPC-UA) → IDMZ → MQTT v5 (mTLS 8883) → Kafka',
+    recommendedSubmapId: 'case-energy-smartgrid',
+    stages: [
+      {
+        step: 1,
+        title: 'Handshake mTLS X.509 & Sessão Persistente MQTT',
+        where: 'Edge Gateway → MQTT Broker (Porta 8883)',
+        icon: 'lock',
+        summary:
+          'O equipamento autentica-se com certificado de cliente gravado em TPM e configura *Last Will & Testament (LWT)* para notificar caso perca energia.',
+        artifactLabel: 'Pacote MQTT v5 CONNECT + LWT',
+        artifactCode: `MQTT CONNECT  client_id="pt-subestacao-lx-042"  clean_start=false
+  TLSv1.3 mTLS ClientCert: CN=pt-subestacao-lx-042 (HSM/TPM)
+  WillTopic: "grid/pt/lx-042/status"  WillPayload: '{"state":"OFFLINE"}'`,
+        latencyOrMetric: '1 ligação persistente',
+      },
+      {
+        step: 2,
+        title: 'Publicação Compacta QoS 1 (At-Least-Once)',
+        where: 'Edge → Broker Topic Rule',
+        icon: 'radio',
+        summary:
+          'O gateway envia apenas o payload binário/JSON em tópico hierárquico com cabeçalho de 2 bytes e aguarda `PUBACK`.',
+        artifactLabel: 'Frame MQTT PUBLISH (QoS 1) & ACK',
+        artifactCode: `PUBLISH topic="grid/pt/lx-042/meters/15m"  qos=1  pkt_id=4812
+  {"meter":"PT0002918","ts":"2026-12-29T18:00Z","kwh":1.42,"v":231.4}
+<-- PUBACK pkt_id=4812   // 4 bytes no fio`,
+        latencyOrMetric: 'Overhead 2–4 bytes',
+      },
+      {
+        step: 3,
+        title: 'Bridge para Kafka & Escrita Idempotente em TSDB',
+        where: 'MQTT Broker → Kafka → Time-Series DB',
+        icon: 'activity',
+        summary:
+          'Regras no broker encaminham o evento para Kafka; consumidores fazem upsert idempotente `(meter_id, ts)` protegendo contra duplicados do `QoS 1`.',
+        artifactLabel: 'Regra de roteamento no Broker',
+        artifactCode: `SELECT *, topic(3) AS substation FROM 'grid/pt/+/meters/#'
+  --> KAFKA topic="ami.readings.raw" key=payload.meter`,
+        latencyOrMetric: '1M+ msgs/s',
+      },
+    ],
+    directorInsights: [
+      'Nunca coloques credenciais partilhadas num firmware: usa certificados X.509 individuais com revogação automática e *backoff + jitter* para sobreviver a apagões regionais.',
+    ],
+  },
+
+  'video-streaming-hls-drm': {
+    conceptId: 'video-streaming-hls-drm',
+    headline: 'Anatomia de um Stream 4K em Direto: Manifesto HLS/CMAF, Cache CDN e Licença DRM',
+    realScenario:
+      'Um espectador carrega no canal de desporto numa Box TV ou App OTT. Como arranca o vídeo em <1 s sem derreter o datacenter central?',
+    concreteStack: 'Origin Packager (CMAF) → Multi-CDN Edge → HLS `.m3u8` + DRM Widevine/FairPlay',
+    recommendedSubmapId: 'case-telco-iptv-5g',
+    stages: [
+      {
+        step: 1,
+        title: 'Download do Master Playlist (ABR Ladder)',
+        where: 'Player (Box / App) → CDN Edge PoP',
+        icon: 'waves',
+        summary:
+          'O player descarrega o manifesto `.m3u8` que lista todas as qualidades disponíveis (360p a 4K HDR) e o URL do servidor DRM.',
+        artifactLabel: 'Master Playlist HLS (`.m3u8`)',
+        artifactCode: `#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=1800000,RESOLUTION=960x540,CODECS="avc1.64001f"
+540p/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=14500000,RESOLUTION=3840x2160,CODECS="hvc1.2.4.L150"
+2160p/index.m3u8`,
+        latencyOrMetric: 'HIT CDN (~8 ms)',
+      },
+      {
+        step: 2,
+        title: 'Troca de Entitlement JWT por Chave DRM',
+        where: 'Player CDM (Hardware TEE) → DRM License Server',
+        icon: 'key',
+        summary:
+          'O módulo seguro do dispositivo (Widevine L1 / FairPlay) envia o token do cliente e recebe a chave AES-128 de decifragem diretamente em memória protegida.',
+        artifactLabel: 'Pedido de Licença DRM (CENC)',
+        artifactCode: `POST /drm/widevine/license
+Authorization: Bearer eyJhbGciOiJFUzI1NiJ9... (sub_pkg="SPORTS_4K")
+<-- 200 OK  [Encrypted CENC Key Payload valid for 24h]`,
+        latencyOrMetric: '1× por sessão',
+      },
+      {
+        step: 3,
+        title: 'Fetch Contínuo de Chunks CMAF (Low-Latency)',
+        where: 'Player ABR → CDN Edge Cache',
+        icon: 'globe',
+        summary:
+          'O player puxa segmentos `.m4s` de 2 s (ou partes de 250 ms em LL-HLS), ajustando o bitrate em tempo real se o Wi-Fi/5G oscilar.',
+        artifactLabel: 'Fetch de segmento cacheável na CDN',
+        artifactCode: `GET /live/ch01/2160p/seg_88412.m4s
+<-- HTTP/3 200 OK  x-cache: HIT  cache-control: public, max-age=3600`,
+        latencyOrMetric: '99% Cache HIT',
+      },
+    ],
+    directorInsights: [
+      'A regra de ouro em vídeo OTT: **URLs de segmentos nunca podem ter `user_id` na query string**, caso contrário destróis a cache da CDN e mandas 1 milhão de pedidos à origem.',
+    ],
+  },
+
+  'timeseries-telemetry-db': {
+    conceptId: 'timeseries-telemetry-db',
+    headline: 'Como uma Time-Series DB comprime 10× e faz Partition Pruning em milissegundos',
+    realScenario:
+      'Precisas de guardar leituras de 15 em 15 minutos de 6 milhões de contadores ou métricas de 50 000 antenas e calcular médias instantâneas sem encher o disco.',
+    concreteStack: 'Hypertables / Chunks Temporais · Delta-of-Delta + Gorilla XOR · Continuous Aggregates',
+    recommendedSubmapId: 'databases-deep',
+    stages: [
+      {
+        step: 1,
+        title: 'Particionamento Automático em Chunks Temporais',
+        where: 'Motor TSDB (TimescaleDB / ClickHouse)',
+        icon: 'activity',
+        summary:
+          'Cada escrita vai automaticamente para o chunk ativo do dia/hora; chunks antigos ficam selados e comprimidos em formato colunar.',
+        artifactLabel: 'Definição de Hypertable + Compressão + Retenção',
+        artifactCode: `SELECT create_hypertable('meter_readings', 'ts', chunk_time_interval => INTERVAL '1 day');
+ALTER TABLE meter_readings SET (timescaledb.compress, timescaledb.compress_segmentby = 'meter_id');
+SELECT add_compression_policy('meter_readings', INTERVAL '7 days');
+SELECT add_retention_policy('meter_readings', INTERVAL '90 days'); -- DROP instantâneo!`,
+        latencyOrMetric: '10× – 20× menos disco',
+      },
+      {
+        step: 2,
+        title: 'Consulta com Partition Pruning & Time Bucket',
+        where: 'Query Engine / Continuous Aggregate',
+        icon: 'gauge',
+        summary:
+          'A query lê apenas os 2 chunks das últimas 48h (ignorando 88 chunks) ou consulta uma vista materializada contínua em O(1).',
+        artifactLabel: 'Agregação temporal otimizada',
+        artifactCode: `SELECT time_bucket('1 hour', ts) AS hour, avg(kw) AS avg_kw, max(kw) AS peak_kw
+FROM meter_readings
+WHERE meter_id = 'PT0002918' AND ts >= NOW() - INTERVAL '48 hours'
+GROUP BY hour ORDER BY hour DESC;`,
+        latencyOrMetric: '< 15 ms (pruned)',
+      },
+    ],
+    directorInsights: [
+      'Vigiar a cardinalidade das tags/labels é obrigatório: uma única label com `request_id` ou `session_id` rebenta a memória de qualquer TSDB em minutos.',
+    ],
+  },
+
+  'ml-feature-store-realtime': {
+    conceptId: 'ml-feature-store-realtime',
+    headline: 'Budget de 40 ms num Motor Antifraude: Flink Windowing → Redis Online Store → ONNX',
+    realScenario:
+      'Um cartão passa num terminal em Paris 12 minutos depois de ter sido usado em Lisboa. Como decide o modelo ML bloquear em menos de 50 ms?',
+    concreteStack: 'Kafka → Apache Flink (Windowing) → Redis Online Store → ONNX Runtime (<10 ms)',
+    recommendedSubmapId: 'case-digital-banking-fraud',
+    stages: [
+      {
+        step: 1,
+        title: 'Agregação Contínua em Streaming (Offline & Online Sync)',
+        where: 'Apache Flink → Redis Online Store',
+        icon: 'zap',
+        summary:
+          'Flink mantém janelas deslizantes por `card_hash` (5 min, 1 h, 24 h) e escreve o vetor atualizado no Redis em tempo real.',
+        artifactLabel: 'Atualização de features em Redis Hash',
+        artifactCode: `HSET feat:card:9f82a1 tx_cnt_5m 3 distinct_countries_1h 2
+  last_geo "38.72,-9.13" avg_ticket_90d 42.50  EXPIRE 86400`,
+        latencyOrMetric: '< 200 ms freshness',
+      },
+      {
+        step: 2,
+        title: 'Leitura Batch O(1) + Inferência ONNX Síncrona',
+        where: 'Fraud Scoring API (Caminho Crítico)',
+        icon: 'brain',
+        summary:
+          'Ao chegar a autorização ISO 8583 / SEPA, a API faz `HGETALL` em 3 ms, corre o modelo XGBoost/ONNX em 4 ms e aplica regras determinísticas.',
+        artifactLabel: 'Trace real de uma decisão em 14 ms',
+        artifactCode: `[t+0ms]  POST /score  {card:"9f82a1", amount:890.00, city:"Paris"}
+[t+3ms]  Redis HGETALL feat:card:9f82a1 -> geo_velocity=7200 km/h!
+[t+7ms]  ONNX XGBoost -> fraud_prob=0.964
+[t+14ms] 200 OK {"decision":"BLOCK_OR_STEP_UP","reason":"IMPOSSIBLE_TRAVEL"}`,
+        latencyOrMetric: '14 ms p99 total',
+      },
+    ],
+    directorInsights: [
+      'Coloca SEMPRE um timeout rígido (ex: 15 ms) no Online Feature Store com regras de fallback determinísticas — a indisponibilidade de ML nunca pode travar 100% dos pagamentos.',
+    ],
+  },
+
+  'double-entry-ledger-oms': {
+    conceptId: 'double-entry-ledger-oms',
+    headline: 'Transação Atómica Double-Entry + Hold/Capture: porque um Ledger nunca perde 1 cêntimo',
+    realScenario:
+      'Dois pedidos chegam no mesmo milissegundo para comprar a última unidade de stock ou gastar os últimos 50 € de uma carteira. Como garantir zero overselling e auditoria total?',
+    concreteStack: 'PostgreSQL ACID · Idempotency-Key · Append-Only Journal · Materialized Balance',
+    recommendedSubmapId: 'case-digital-banking-fraud',
+    stages: [
+      {
+        step: 1,
+        title: 'Validação de Idempotência & Lock da Conta/SKU',
+        where: 'Ledger / OMS Service → PostgreSQL',
+        icon: 'lock',
+        summary:
+          'Tudo ocorre numa única transação SQL: verifica `idempotency_key` e bloqueia a linha do saldo/stock para serializar concorrência.',
+        artifactLabel: 'Transação ACID Double-Entry (Fase 1: HOLD)',
+        artifactCode: `BEGIN;
+INSERT INTO idempotency_keys (key) VALUES ('pay_8841a') ON CONFLICT DO NOTHING;
+SELECT available FROM account_balances WHERE id = 'acc_user_1' FOR UPDATE; -- >= 50.00
+INSERT INTO journal_entries (tx_id, account_id, delta) VALUES
+  ('tx_901', 'acc_user_1',      -50.00),  -- Débito Disponível
+  ('tx_901', 'acc_user_1_hold', +50.00);  -- Crédito Reservado (Σ = 0!)
+UPDATE account_balances SET available = available - 50.00, held = held + 50.00
+  WHERE id = 'acc_user_1';
+COMMIT;`,
+        latencyOrMetric: 'Σ(D + C) = 0 garantido',
+      },
+      {
+        step: 2,
+        title: 'Liquidação (Capture) ou Estorno Imutável',
+        where: 'Settlement Worker / Outbox',
+        icon: 'check-circle',
+        summary:
+          'Quando o pagamento/expedição confirma, o valor passa de `held` para a conta destino (`merchant`/`shipped`). Nenhum registo antigo é apagado.',
+        artifactLabel: 'Fase 2: POSTED + Reconciliação',
+        artifactCode: `-- Nunca UPDATE/DELETE em journal_entries! Apenas novos lançamentos:
+INSERT INTO journal_entries (tx_id, account_id, delta) VALUES
+  ('tx_901_cap', 'acc_user_1_hold', -50.00),
+  ('tx_901_cap', 'acc_merchant_44', +50.00);`,
+        latencyOrMetric: '100% auditável',
+      },
+    ],
+    directorInsights: [
+      'Se uma conta central (ex: taxas do banco ou SKU viral) receber >1 000 TPS, aplica **Bucket Sharding** (dividir em 16 sub-contas) para eliminar a fila de locks `FOR UPDATE`.',
+    ],
+  },
+
+  'offline-first-crdt-sync': {
+    conceptId: 'offline-first-crdt-sync',
+    headline: 'Como um POS ou App de Campo escreve em 0 ms offline e sincroniza sem conflitos',
+    realScenario:
+      'A fibra de uma loja cai durante 3 horas ou um técnico trabalha numa cave sem 4G. Como continuam as vendas/ordens de trabalho sem perder um único registo?',
+    concreteStack: 'SQLite WAL (SQLCipher) → Mutation Outbox Queue (UUIDv7 + HLC) → Delta Sync API',
+    recommendedSubmapId: 'case-retail-omnichannel',
+    stages: [
+      {
+        step: 1,
+        title: 'Escrita Local Instantânea em SQLite + Fila de Mutações',
+        where: 'Dispositivo (POS / Tablet) — Sem Rede',
+        icon: 'smartphone',
+        summary:
+          'A UI grava localmente numa transação SQLite (estado local + registo na `sync_outbox` com UUIDv7 e relógio lógico HLC) em <3 ms.',
+        artifactLabel: 'Transação local offline no dispositivo',
+        artifactCode: `BEGIN IMMEDIATE; -- SQLite local encriptado (SQLCipher)
+INSERT INTO work_orders (id, status, notes) VALUES ('wo_771', 'CLOSED', 'Cabo substituído');
+INSERT INTO sync_outbox (mutation_id, hlc, payload)
+  VALUES ('0194b1a2-7c00...', '2026-12-29T18:05:00Z#001#dev42', '{"op":"CLOSE","id":"wo_771"}');
+COMMIT;`,
+        latencyOrMetric: '< 3 ms local (0 rede)',
+      },
+      {
+        step: 2,
+        title: 'Reconexão, Push Idempotente & Merge Granular/CRDT',
+        where: 'Sync Engine → Backend Central',
+        icon: 'arrow-left-right',
+        summary:
+          'Ao voltar a rede, o worker envia o lote ordenado; o servidor deduplica por `mutation_id`, faz merge por campo/CRDT e devolve o cursor de deltas remotos.',
+        artifactLabel: 'Protocolo Delta Sync Bidirecional',
+        artifactCode: `POST /api/sync/batch
+{ "client_cursor": 98412, "mutations": [{ "mutation_id": "0194b1a2...", "op": "CLOSE" }] }
+<-- 200 OK { "acked": ["0194b1a2..."], "new_cursor": 98455, "deltas": [...] }`,
+        latencyOrMetric: 'Zero perda de dados',
+      },
+    ],
+    directorInsights: [
+      'CRDTs resolvem convergência de dados (texto, checklists, notas), mas **invariantes físicos (stock esgotado, saldo bancário)** exigem sempre regras explícitas de reconciliação/compensação no servidor.',
+    ],
+  },
+
+  'idp-platform-engineering': {
+    conceptId: 'idp-platform-engineering',
+    headline: 'Como um Golden Path aprovisiona um serviço regulado em 15 minutos com Guardrails',
+    realScenario:
+      'Uma squad precisa de lançar uma nova API com Postgres, observabilidade e compliance DORA/ISO27001 sem abrir 12 tickets nem esperar 4 semanas.',
+    concreteStack: 'Backstage Portal → GitHub Template → Crossplane/Terraform → ArgoCD + Kyverno',
+    recommendedSubmapId: 'devops-platform',
+    stages: [
+      {
+        step: 1,
+        title: 'Scaffolding Self-Service no Portal IDP',
+        where: 'Backstage / Developer Portal',
+        icon: 'rocket',
+        summary:
+          'O developer preenche 4 campos (nome, equipa owner, tier de criticidade, BD necessária) e o template gera o repo completo com `catalog-info.yaml`.',
+        artifactLabel: 'Pedido Declarativo de Plataforma (Golden Path)',
+        artifactCode: `apiVersion: platform.acme.io/v1alpha1
+kind: ManagedService
+metadata: { name: billing-api, owner: squad-energia }
+spec:
+  runtime: java-21-golden
+  database: { engine: postgres-16, tier: ha-encrypted, backupRpo: 5m }
+  complianceProfile: dora-nis2-strict`,
+        latencyOrMetric: 'Zero tickets manuais',
+      },
+      {
+        step: 2,
+        title: 'Reconciliação Automática + Guardrails Policy-as-Code',
+        where: 'Crossplane / Terraform + Kyverno + ArgoCD',
+        icon: 'shield',
+        summary:
+          'O Control Plane cria a BD cifrada com IAM mínimo, injeta OpenTelemetry/dashboards e valida policies (zero buckets públicos, SBOM assinado).',
+        artifactLabel: 'Scorecard de Prontidão Automático',
+        artifactCode: `[PASS] TLS 1.3 + mTLS ativo      [PASS] SBOM & Cosign verificado
+[PASS] FinOps Cost-Center tag    [PASS] SLO 99.95% + PagerDuty ligado
+--> Serviço LIVE em staging + catálogo atualizado em 14m 20s`,
+        latencyOrMetric: '15 min vs. 4 semanas',
+      },
+    ],
+    directorInsights: [
+      'A melhor métrica de uma IDP não é o número de ferramentas instaladas — é a **redução real do tempo do primeiro PR até produção** e a taxa de adoção voluntária pelas equipas.',
+    ],
+  },
 };
+

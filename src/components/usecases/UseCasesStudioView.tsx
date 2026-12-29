@@ -44,10 +44,12 @@ const ALL_SECTORS: (BlueprintSector | 'Todos')[] = [
   'Todos',
   'Banca & Finanças',
   'Retalho & E-Commerce',
-  'SaaS & Tech',
   'Telecom & Media',
+  'Energia & Utilities',
+  'Aviação & Mobilidade',
   'Indústria & IoT',
   'Saúde & Pharma',
+  'SaaS & Tech',
   'Seguros',
   'Setor Público',
 ];
@@ -361,7 +363,7 @@ export const UseCasesStudioView: React.FC<UseCasesStudioViewProps> = ({
               type="text"
               value={bpSearch}
               onChange={(e) => setBpSearch(e.target.value)}
-              placeholder='Filtrar blueprints (ex: "EIP", "SAP", "PKI", "ML")...'
+              placeholder="Filtrar (ex: EIP, EDP, OMS, ML)..."
               className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-white border border-black/[0.09] focus:border-[#111110]/40 text-xs text-[#111110] placeholder:text-[#9A9890] outline-none"
             />
             {bpSearch && (

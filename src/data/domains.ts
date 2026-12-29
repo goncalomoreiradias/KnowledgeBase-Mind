@@ -8,7 +8,7 @@ export const UNIVERSES: KnowledgeUniverse[] = [
     tagline: 'Do chip de silício à Cloud, Apps Móveis, Bases de Dados, IA, Integração e Blueprints',
     status: 'active',
     accentColor: '#111110',
-    conceptCountLabel: '129 conceitos · 19 mapas · Lab',
+    conceptCountLabel: '136 conceitos · 24 mapas · 46 blueprints',
   },
   {
     id: 'banking-finance',

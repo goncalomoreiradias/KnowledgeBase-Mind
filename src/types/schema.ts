@@ -291,6 +291,8 @@ export type BlueprintSector =
   | 'Banca & Finanças'
   | 'Retalho & E-Commerce'
   | 'Telecom & Media'
+  | 'Energia & Utilities'
+  | 'Aviação & Mobilidade'
   | 'Saúde & Pharma'
   | 'Indústria & IoT'
   | 'Seguros'
