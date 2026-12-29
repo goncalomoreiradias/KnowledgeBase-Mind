@@ -177,6 +177,26 @@ export interface VendorMapping {
   cloudOrOnPrem: 'Cloud' | 'On-Prem' | 'Híbrido' | 'Open Source';
 }
 
+export type SeniorityLens = 'essential' | 'engineering' | 'architecture';
+
+export interface ConceptFailureMode {
+  symptom: string;
+  rootCause: string;
+  mitigation: string;
+}
+
+export interface ConceptDeepQuestion {
+  question: string;
+  level: 'Júnior' | 'Sénior' | 'Staff';
+  answer: string;
+}
+
+export interface ConceptMetric {
+  label: string;
+  value: string;
+  note?: string;
+}
+
 export interface Concept {
   id: string;
   name: string;
@@ -199,6 +219,9 @@ export interface Concept {
   vendorMappings: VendorMapping[];
   realWorldExamples: string[];
   keyTakeaway?: string;
+  failureModes?: ConceptFailureMode[];
+  deepQuestions?: ConceptDeepQuestion[];
+  productionMetrics?: ConceptMetric[];
 }
 
 export interface ConceptRelation {

@@ -3,6 +3,7 @@ import {
   ArrowDown,
   ArrowRight,
   Cpu,
+  GitBranch,
   Map as MapIcon,
   MessageSquareQuote,
   Pause,
@@ -11,7 +12,6 @@ import {
 import { knowledgeGraph } from '../../data';
 import {
   getTechnicalAnatomy,
-  type AnatomyStage,
   type TechnicalAnatomy,
 } from '../../data/technicalAnatomy';
 import type { Concept } from '../../types/schema';
@@ -25,124 +25,135 @@ interface TechnicalAnatomyVisualizerProps {
 }
 
 /**
- * Automatically builds a structured visual mechanism diagram for any concept
- * that doesn't yet have a custom wire-level artifact anatomy, ensuring 100%
- * visual coverage across all 99 concepts & 147 acronyms.
+ * Clean honest Topology & Architecture Context card rendered for concepts
+ * that don't yet have a dedicated wire-level payload X-ray (never fakes terminal code).
  */
-function synthesizeFallbackAnatomy(concept: Concept): TechnicalAnatomy {
-  const neighbors = knowledgeGraph.getNeighbors(concept.id);
-  const incoming = neighbors.filter((n) => n.direction === 'incoming').slice(0, 2);
-  const outgoing = neighbors.filter((n) => n.direction === 'outgoing').slice(0, 2);
-  const stack =
-    concept.vendorMappings.length > 0
-      ? concept.vendorMappings
-          .slice(0, 4)
-          .map((v) => v.productName)
-          .join(' · ')
-      : `${concept.paradigm} · Padrão de mercado`;
+const TopologyContextCard: React.FC<{
+  concept: Concept;
+  onOpenSubmap?: (submapId: string) => void;
+}> = ({ concept, onOpenSubmap }) => {
+  const neighbors = useMemo(() => knowledgeGraph.getNeighbors(concept.id), [concept.id]);
+  const incoming = neighbors.filter((n) => n.direction === 'incoming').slice(0, 3);
+  const outgoing = neighbors.filter((n) => n.direction === 'outgoing').slice(0, 3);
+  const primarySubmap = concept.submapIds[0];
 
-  const stages: AnatomyStage[] = concept.howItWorks.slice(0, 4).map((text, idx) => {
-    const cleanStep = text.replace(/\*\*/g, '');
-    const colonIdx = cleanStep.indexOf(':');
-    const title =
-      colonIdx > 3 && colonIdx < 42
-        ? cleanStep.slice(0, colonIdx).trim()
-        : `Etapa ${idx + 1}`;
-    const body = colonIdx > 3 && colonIdx < 42 ? cleanStep.slice(colonIdx + 1).trim() : cleanStep;
+  return (
+    <div className="rounded-2xl border border-black/[0.1] bg-white overflow-hidden shadow-[0_4px_20px_-10px_rgba(17,17,16,0.06)]">
+      <div className="px-5 py-4 bg-[#FAFAF8] border-b border-black/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-[0.16em]">
+            <span className="inline-flex items-center gap-1.5 text-[#63625C] font-semibold">
+              <GitBranch className="w-3.5 h-3.5 text-[#C9A86A]" />
+              Contexto na Arquitetura · Topologia &amp; Fluxo
+            </span>
+          </div>
+          <h3 className="font-editorial text-lg sm:text-[20px] font-normal text-[#111110] leading-snug">
+            Onde {concept.shortName} atua de ponta a ponta
+          </h3>
+        </div>
 
-    const where =
-      idx === 0 && incoming[0]
-        ? `Entrada via ${incoming[0].otherConcept.shortName}`
-        : idx === concept.howItWorks.slice(0, 4).length - 1 && outgoing[0]
-        ? `Entrega para ${outgoing[0].otherConcept.shortName}`
-        : `${concept.shortName} (${concept.paradigm})`;
+        {primarySubmap && onOpenSubmap && (
+          <button
+            type="button"
+            onClick={() => onOpenSubmap(primarySubmap)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-black/[0.03] border border-black/[0.1] text-xs font-medium text-[#111110] transition-colors cursor-pointer shrink-0 self-start sm:self-center"
+          >
+            <MapIcon className="w-3.5 h-3.5 text-[#63625C]" />
+            <span>Ver no Sub-Mapa</span>
+          </button>
+        )}
+      </div>
 
-    const artifactLines: string[] = [];
-    if (idx === 0 && incoming.length > 0) {
-      artifactLines.push(
-        `ORIGEM -> ${incoming.map((i) => `${i.otherConcept.shortName} (${i.relation.label})`).join(' | ')}`
-      );
-    }
-    artifactLines.push(`COMPONENTE: ${concept.shortName}`);
-    if (concept.vendorMappings[idx]) {
-      artifactLines.push(
-        `TECNOLOGIA REAL: ${concept.vendorMappings[idx].productName} (${concept.vendorMappings[idx].vendorName})`
-      );
-    }
-    if (idx === concept.howItWorks.slice(0, 4).length - 1 && outgoing.length > 0) {
-      artifactLines.push(
-        `SAÍDA -> ${outgoing.map((o) => `${o.otherConcept.shortName} (${o.relation.label})`).join(' | ')}`
-      );
-    }
+      {/* Honest Upstream -> Component -> Downstream Topology Ribbon */}
+      <div className="p-5 bg-[#FAFAF8]/60 grid grid-cols-1 md:grid-cols-3 gap-3 items-stretch">
+        <div className="rounded-xl bg-white border border-black/[0.08] p-3.5 space-y-2">
+          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8A82]">
+            Entradas / Dependências ({incoming.length})
+          </div>
+          {incoming.length > 0 ? (
+            <ul className="space-y-1.5">
+              {incoming.map((n) => (
+                <li key={n.relation.id} className="text-xs text-[#2A2926]">
+                  <span className="font-semibold text-[#111110]">{n.otherConcept.shortName}</span>
+                  <span className="block text-[10.5px] font-mono text-[#63625C]">
+                    → {n.relation.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-[#8C8A82]">Camada de origem / fundação arquitetural.</p>
+          )}
+        </div>
 
-    return {
-      step: idx + 1,
-      title,
-      where,
-      icon: concept.icon,
-      summary: body,
-      artifactLabel: `Contexto técnico na etapa 0${idx + 1}`,
-      artifactCode: artifactLines.join('\n'),
-    };
-  });
+        <div className="rounded-xl bg-[#121211] text-[#FAFAF8] p-4 flex flex-col justify-between gap-2 border border-[#121211]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[9.5px] font-mono uppercase tracking-[0.16em] text-[#C9A86A]">
+              Componente Central
+            </span>
+            <ConceptIcon name={concept.icon} className="w-4 h-4 text-[#C9A86A]" />
+          </div>
+          <div>
+            <div className="text-sm font-semibold">{concept.shortName}</div>
+            <p className="text-[11.5px] text-[#B8B5AC] mt-1 leading-snug">{concept.oneLiner}</p>
+          </div>
+          <div className="text-[10px] font-mono text-[#A8A69E] pt-2 border-t border-white/10">
+            {concept.paradigm} · Nível {concept.level}
+          </div>
+        </div>
 
-  const insights: string[] = [];
-  if (concept.keyTakeaway) insights.push(concept.keyTakeaway);
-  if (concept.comparisons[0]) {
-    insights.push(
-      `Trade-off vs ${concept.comparisons[0].targetName}: ${concept.comparisons[0].whenToUse}`
-    );
-  }
-  if (concept.realWorldExamples[0]) {
-    insights.push(`Aplicação real: ${concept.realWorldExamples[0]}`);
-  }
-
-  return {
-    conceptId: concept.id,
-    headline: `Como funciona ${concept.shortName} passo a passo na arquitetura`,
-    realScenario: concept.oneLiner,
-    concreteStack: stack,
-    stages: stages.length > 0 ? stages : [
-      {
-        step: 1,
-        title: concept.shortName,
-        where: concept.paradigm,
-        icon: concept.icon,
-        summary: concept.shortDescription,
-        artifactLabel: 'Resumo técnico',
-        artifactCode: stack,
-      },
-    ],
-    directorInsights: insights,
-  };
-}
+        <div className="rounded-xl bg-white border border-black/[0.08] p-3.5 space-y-2">
+          <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8A82]">
+            Saídas / Impacto ({outgoing.length})
+          </div>
+          {outgoing.length > 0 ? (
+            <ul className="space-y-1.5">
+              {outgoing.map((n) => (
+                <li key={n.relation.id} className="text-xs text-[#2A2926]">
+                  <span className="font-semibold text-[#111110]">{n.otherConcept.shortName}</span>
+                  <span className="block text-[10.5px] font-mono text-[#63625C]">
+                    · {n.relation.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-[#8C8A82]">Camada de consumo / entrega ao negócio.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const TechnicalAnatomyVisualizer: React.FC<TechnicalAnatomyVisualizerProps> = ({
   concept,
   onOpenSubmap,
   compact = false,
 }) => {
-  const customAnatomy = useMemo(() => getTechnicalAnatomy(concept.id), [concept.id]);
-  const anatomy = useMemo(
-    () => customAnatomy ?? synthesizeFallbackAnatomy(concept),
-    [customAnatomy, concept]
+  const customAnatomy: TechnicalAnatomy | undefined = useMemo(
+    () => getTechnicalAnatomy(concept.id),
+    [concept.id]
   );
 
+  const [trackedConceptId, setTrackedConceptId] = useState(concept.id);
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  // Reset stepper when switching concept
-  useEffect(() => {
+  if (trackedConceptId !== concept.id) {
+    setTrackedConceptId(concept.id);
     setActiveIdx(0);
     setIsPlaying(false);
-  }, [concept.id]);
+  }
+
+  const stageCount = customAnatomy?.stages.length ?? 0;
 
   // Animated flow simulator
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || stageCount === 0) return;
     const timer = window.setInterval(() => {
       setActiveIdx((prev) => {
-        if (prev + 1 >= anatomy.stages.length) {
+        if (prev + 1 >= stageCount) {
           setIsPlaying(false);
           return prev;
         }
@@ -150,8 +161,14 @@ export const TechnicalAnatomyVisualizer: React.FC<TechnicalAnatomyVisualizerProp
       });
     }, 2400);
     return () => window.clearInterval(timer);
-  }, [isPlaying, anatomy.stages.length]);
+  }, [isPlaying, stageCount]);
 
+  // If no authentic wire-level anatomy exists, show honest Topology Context (never fake code!)
+  if (!customAnatomy) {
+    return <TopologyContextCard concept={concept} onOpenSubmap={onOpenSubmap} />;
+  }
+
+  const anatomy = customAnatomy;
   const activeStage = anatomy.stages[activeIdx] ?? anatomy.stages[0];
 
   const handleTogglePlay = () => {
@@ -173,14 +190,10 @@ export const TechnicalAnatomyVisualizer: React.FC<TechnicalAnatomyVisualizerProp
           <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-[0.16em]">
             <span className="inline-flex items-center gap-1.5 text-[#7D5B1C] font-semibold">
               <Cpu className="w-3.5 h-3.5 text-[#C9A86A]" />
-              Por Dentro da Máquina · Raio-X Técnico
+              Raio-X Técnico Wire-Level
             </span>
-            {customAnatomy && (
-              <>
-                <span className="text-[#D4D1C7]">·</span>
-                <span className="text-[#63625C]">Detalhe de Produção &amp; Payloads Reais</span>
-              </>
-            )}
+            <span className="text-[#D4D1C7]">·</span>
+            <span className="text-[#63625C]">Logs, Payloads &amp; Comandos Reais</span>
           </div>
           <h3 className="font-editorial text-lg sm:text-[21px] font-normal text-[#111110] leading-snug">
             {anatomy.headline}
@@ -336,7 +349,9 @@ export const TechnicalAnatomyVisualizer: React.FC<TechnicalAnatomyVisualizerProp
               {activeStage.title}
             </h4>
             <div className="text-[11px] font-mono text-[#8C8A82]">{activeStage.where}</div>
-            <p className="text-[13px] text-[#3F3E3A] leading-[1.65]">{activeStage.summary}</p>
+            <div className="text-[13px] text-[#3F3E3A] leading-[1.65]">
+              <RichText text={activeStage.summary} />
+            </div>
 
             {/* Step Next/Prev quick buttons */}
             <div className="flex items-center gap-2 pt-1">
@@ -389,7 +404,7 @@ export const TechnicalAnatomyVisualizer: React.FC<TechnicalAnatomyVisualizerProp
         <div className="px-5 py-4 bg-[#FBF8F1] border-t border-[#C9A86A]/30 space-y-2">
           <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.15em] text-[#7D5B1C] font-semibold">
             <MessageSquareQuote className="w-3.5 h-3.5 text-[#C9A86A]" />
-            <span>Na Reunião · O que um Diretor / Arquiteto Sénior sabe e pergunta</span>
+            <span>Na Reunião · O que um Staff / Principal Architect sabe e pergunta</span>
           </div>
           <ul className="space-y-1.5">
             {anatomy.directorInsights.map((tip, idx) => (

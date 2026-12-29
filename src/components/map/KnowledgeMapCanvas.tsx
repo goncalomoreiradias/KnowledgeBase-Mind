@@ -214,7 +214,15 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
   const [showMiniMap, setShowMiniMap] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
+  const [levelFocus, setLevelFocus] = useState<'all' | 'Fundamental' | 'Intermédio' | 'Avançado'>('all');
+  const [prevMapKey, setPrevMapKey] = useState(mapKey);
+  if (prevMapKey !== mapKey) {
+    setPrevMapKey(mapKey);
+    setLevelFocus('all');
+  }
   const { state: learningState } = useLearningState();
+
+  const availableLevels = useMemo(() => new Set(concepts.map((c) => c.level)), [concepts]);
 
   const visibleIdSet = useMemo(() => new Set(concepts.map((c) => c.id)), [concepts]);
 
@@ -235,8 +243,11 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
     if (selectedRelationObj) {
       return new Set<string>([selectedRelationObj.sourceId, selectedRelationObj.targetId]);
     }
+    if (levelFocus !== 'all') {
+      return new Set<string>(concepts.filter((c) => c.level === levelFocus).map((c) => c.id));
+    }
     return null;
-  }, [selectedConceptId, selectedRelationObj, relations]);
+  }, [selectedConceptId, selectedRelationObj, relations, levelFocus, concepts]);
 
   const { nodes, edges } = useMemo(() => {
     const positions = computeDagrePositions(
@@ -386,51 +397,84 @@ const InnerKnowledgeMapCanvas: React.FC<InnerMapProps> = ({
         <div className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 right-2.5 sm:right-3 z-20 pointer-events-none flex flex-col sm:flex-row sm:items-start justify-between gap-2 sm:gap-3">
           <div className="pointer-events-auto min-w-0">{headerOverlay}</div>
 
-          <div className="pointer-events-auto self-start sm:self-auto flex items-center gap-1 bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl p-1 shadow-[0_4px_16px_rgba(17,17,16,0.06)]">
-            {onToggleDirection && (
+          <div className="pointer-events-auto self-start sm:self-auto flex flex-wrap items-center gap-1.5">
+            {availableLevels.size > 1 && (
+              <div
+                className="hidden lg:flex items-center gap-0.5 bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl p-1 shadow-[0_4px_16px_rgba(17,17,16,0.06)]"
+                title="Destacar nós por nível de complexidade"
+              >
+                {(
+                  [
+                    { id: 'all', label: 'Todos' },
+                    { id: 'Fundamental', label: 'Fund.' },
+                    { id: 'Intermédio', label: 'Interm.' },
+                    { id: 'Avançado', label: 'Avanç.' },
+                  ] as const
+                )
+                  .filter((opt) => opt.id === 'all' || availableLevels.has(opt.id))
+                  .map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setLevelFocus(opt.id)}
+                      className={`px-2 py-1 rounded-lg text-[10.5px] font-medium transition-colors cursor-pointer ${
+                        levelFocus === opt.id
+                          ? 'bg-[#121211] text-[#FAFAF8]'
+                          : 'text-[#63625C] hover:text-[#111110]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-1 bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl p-1 shadow-[0_4px_16px_rgba(17,17,16,0.06)]">
+              {onToggleDirection && (
+                <button
+                  type="button"
+                  onClick={onToggleDirection}
+                  className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap text-[#3F3E3A] hover:text-[#111110] hover:bg-black/[0.04] transition-colors cursor-pointer"
+                  title="Alternar direção do mapa (Horizontal / Vertical)"
+                >
+                  {layoutDirection === 'LR' ? (
+                    <>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#111110] shrink-0" />
+                      <span className="xl:hidden">LR</span>
+                      <span className="hidden xl:inline">Fluxo (Esq → Dir)</span>
+                    </>
+                  ) : (
+                    <>
+                      <ArrowDown className="w-3.5 h-3.5 text-[#111110] shrink-0" />
+                      <span className="xl:hidden">TB</span>
+                      <span className="hidden xl:inline">Hierarquia (Topo → Base)</span>
+                    </>
+                  )}
+                </button>
+              )}
               <button
                 type="button"
-                onClick={onToggleDirection}
+                onClick={() => setShowMiniMap((v) => !v)}
                 className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#3F3E3A] hover:text-[#111110] hover:bg-black/[0.04] transition-colors cursor-pointer"
-                title="Alternar direção do mapa (Horizontal / Vertical)"
+                title={showMiniMap ? 'Ocultar minimapa' : 'Mostrar minimapa'}
               >
-                {layoutDirection === 'LR' ? (
-                  <>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#111110]" />
-                    <span className="sm:hidden">H</span>
-                    <span className="hidden sm:inline">Fluxo (Esq → Dir)</span>
-                  </>
+                {showMiniMap ? (
+                  <EyeOff className="w-3.5 h-3.5 text-[#8C8A82]" />
                 ) : (
-                  <>
-                    <ArrowDown className="w-3.5 h-3.5 text-[#111110]" />
-                    <span className="sm:hidden">V</span>
-                    <span className="hidden sm:inline">Hierarquia (Topo → Base)</span>
-                  </>
+                  <Eye className="w-3.5 h-3.5 text-[#111110]" />
                 )}
+                <span className="hidden sm:inline">Minimapa</span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowMiniMap((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#3F3E3A] hover:text-[#111110] hover:bg-black/[0.04] transition-colors cursor-pointer"
-              title={showMiniMap ? 'Ocultar minimapa' : 'Mostrar minimapa'}
-            >
-              {showMiniMap ? (
-                <EyeOff className="w-3.5 h-3.5 text-[#8C8A82]" />
-              ) : (
-                <Eye className="w-3.5 h-3.5 text-[#111110]" />
-              )}
-              <span className="hidden sm:inline">Minimapa</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fitView({ padding: 0.14, duration: 320 })}
-              className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#3F3E3A] hover:text-[#111110] hover:bg-black/[0.04] transition-colors cursor-pointer"
-              title="Centrar mapa completo"
-            >
-              <Focus className="w-3.5 h-3.5 text-[#63625C]" />
-              <span>Ajustar</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => fitView({ padding: 0.14, duration: 320 })}
+                className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-[#3F3E3A] hover:text-[#111110] hover:bg-black/[0.04] transition-colors cursor-pointer"
+                title="Centrar mapa completo"
+              >
+                <Focus className="w-3.5 h-3.5 text-[#63625C]" />
+                <span>Ajustar</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

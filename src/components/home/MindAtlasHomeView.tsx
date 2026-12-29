@@ -6,7 +6,7 @@ import { useLearningState } from '../../hooks/useLearningState';
 import { BankingHomeArtwork } from '../banking/BankingEcosystemDiagram';
 import type { BankingTab } from '../banking/BankingWorkspaceView';
 
-export type TopicDestinationTab = 'maps' | 'explorer' | 'acronyms' | 'usecases' | 'memory';
+export type TopicDestinationTab = 'maps' | 'explorer' | 'acronyms' | 'usecases' | 'lab' | 'memory';
 
 interface MindAtlasHomeViewProps {
   onEnterITTopic: (tab?: TopicDestinationTab, submapId?: string) => void;
@@ -497,6 +497,18 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                   >
                     <span>Explorar os {USE_CASES.length} Blueprints</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnterITTopic('lab');
+                    }}
+                    className="group inline-flex items-center gap-1.5 text-[12.5px] font-mono text-[#C9A86A] hover:text-[#DFC289] transition-colors duration-200 cursor-pointer"
+                  >
+                    <span>Lab &amp; Produção</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 opacity-75 group-hover:opacity-100 transition-opacity" />
                   </button>
 
                   <button

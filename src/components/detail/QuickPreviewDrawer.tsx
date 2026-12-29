@@ -1,19 +1,25 @@
 import React from 'react';
 import {
+  AlertTriangle,
   ArrowDownLeft,
   ArrowUpRight,
   BookOpen,
   Compass,
+  Gauge,
+  HelpCircle,
   Lightbulb,
   Tag,
   X,
 } from 'lucide-react';
 import { knowledgeGraph } from '../../data';
+import { getConceptProductionData } from '../../data/productionEnrichment';
 import { getTechnicalAnatomy } from '../../data/technicalAnatomy';
 import { useLearningState } from '../../hooks/useLearningState';
+import { useSeniorityLens } from '../../hooks/useSeniorityLens';
 import type { Concept } from '../../types/schema';
 import { MasteryControl } from '../common/MasteryControl';
 import { RichText } from '../common/RichText';
+import { SeniorityLensSwitch } from '../common/SeniorityLensSwitch';
 import { ConceptIcon } from '../icons/ConceptIcon';
 import { VendorLogo } from '../icons/VendorLogo';
 
@@ -41,12 +47,14 @@ export const QuickPreviewDrawer: React.FC<QuickPreviewDrawerProps> = ({
 
   const { getMastery, setConceptMastery, isConceptBookmarked, toggleConceptBookmark } =
     useLearningState();
+  const { lens, setLens } = useSeniorityLens();
   const hasDeepAnatomy = Boolean(getTechnicalAnatomy(concept.id));
+  const { failureModes, deepQuestions, productionMetrics } = getConceptProductionData(concept);
 
   return (
     <aside className="atlas-fade fixed inset-0 z-40 md:static md:inset-auto md:z-20 w-full md:w-[410px] lg:w-[440px] h-full bg-white md:border-l border-black/[0.08] flex flex-col shadow-[0_0_40px_rgba(17,17,16,0.14)] md:shadow-[0_0_40px_rgba(17,17,16,0.08)] shrink-0">
       {/* Header */}
-      <div className="p-5 border-b border-black/[0.07] space-y-3.5 bg-[#FAFAF8]/70">
+      <div className="p-5 border-b border-black/[0.07] space-y-3 bg-[#FAFAF8]/70">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
             <div
@@ -86,6 +94,9 @@ export const QuickPreviewDrawer: React.FC<QuickPreviewDrawerProps> = ({
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {/* Multi-Seniority Depth Lens Switch */}
+        <SeniorityLensSwitch lens={lens} onChange={setLens} compact />
 
         {/* Active Memory Mastery + Bookmark Strip */}
         <MasteryControl
@@ -131,6 +142,29 @@ export const QuickPreviewDrawer: React.FC<QuickPreviewDrawerProps> = ({
           </div>
         )}
 
+        {/* Production Metrics Strip (prioritized in Engineering & Architecture lenses) */}
+        {lens !== 'essential' && productionMetrics.length > 0 && (
+          <div className="rounded-xl bg-[#FAFAF8] border border-black/[0.08] p-3.5 space-y-2">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-[#63625C]">
+              <Gauge className="w-3.5 h-3.5 text-[#C9A86A]" />
+              Ordens de Grandeza em Produção
+            </div>
+            <div className="grid grid-cols-1 gap-1.5">
+              {productionMetrics.map((m) => (
+                <div
+                  key={m.label}
+                  className="flex items-baseline justify-between gap-2 text-xs bg-white px-2.5 py-1.5 rounded-lg border border-black/[0.06]"
+                >
+                  <span className="text-[#4A4944] truncate">{m.label}</span>
+                  <span className="font-mono font-semibold tabular-nums text-[#111110] shrink-0">
+                    {m.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* O que é? */}
         <div>
           <h4 className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#8C8A82] mb-1.5">
@@ -140,6 +174,47 @@ export const QuickPreviewDrawer: React.FC<QuickPreviewDrawerProps> = ({
             <RichText text={concept.shortDescription} />
           </div>
         </div>
+
+        {/* Essential Lens puts Analogy front & center; Engineering highlights Failure Mode preview */}
+        {lens === 'essential' && (
+          <div className="rounded-xl bg-[#FBF8F1] border border-[#C9A86A]/30 p-4">
+            <div className="flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#7D5B1C] mb-1.5">
+              <Lightbulb className="w-3.5 h-3.5" />
+              Analogia do Mundo Real
+            </div>
+            <div className="text-[12.5px] text-[#4A3712] leading-[1.65]">
+              <RichText text={concept.businessAnalogy} />
+            </div>
+          </div>
+        )}
+
+        {/* Failure Mode Highlight in Engineering Lens */}
+        {lens === 'engineering' && failureModes.length > 0 && (
+          <div className="rounded-xl bg-rose-50/70 border border-rose-200/80 p-4 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-rose-800">
+              <AlertTriangle className="w-3.5 h-3.5" />
+              Como Parte em Produção ({failureModes.length})
+            </div>
+            <div className="text-xs font-semibold text-rose-950 leading-snug">
+              <RichText text={failureModes[0].symptom} />
+            </div>
+            <div className="text-[11.5px] text-rose-900/90 leading-relaxed">
+              <strong>Mitigação:</strong> <RichText text={failureModes[0].mitigation} />
+            </div>
+          </div>
+        )}
+
+        {/* Architecture Lens highlights First Comparison / Trade-off */}
+        {lens === 'architecture' && concept.comparisons.length > 0 && (
+          <div className="rounded-xl bg-[#FBF8F1] border border-[#C9A86A]/35 p-4 space-y-1.5">
+            <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#7D5B1C]">
+              Trade-Off de Decisão · vs. {concept.comparisons[0].targetName}
+            </div>
+            <div className="text-[12px] text-[#3F3E3A] leading-relaxed">
+              <RichText text={concept.comparisons[0].whenToUse} />
+            </div>
+          </div>
+        )}
 
         {/* Porque existe / Porque é assim? */}
         <div className="rounded-xl bg-[#FAFAF8] border border-black/[0.07] p-4">
@@ -151,16 +226,38 @@ export const QuickPreviewDrawer: React.FC<QuickPreviewDrawerProps> = ({
           </div>
         </div>
 
-        {/* Business Analogy */}
-        <div className="rounded-xl bg-[#FBF8F1] border border-[#C9A86A]/30 p-4">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#7D5B1C] mb-1.5">
-            <Lightbulb className="w-3.5 h-3.5" />
-            Analogia do Mundo Real
+        {/* Analogy shown below in non-essential lenses */}
+        {lens !== 'essential' && (
+          <div className="rounded-xl bg-[#FBF8F1] border border-[#C9A86A]/30 p-4">
+            <div className="flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-[0.14em] text-[#7D5B1C] mb-1.5">
+              <Lightbulb className="w-3.5 h-3.5" />
+              Analogia do Mundo Real
+            </div>
+            <div className="text-[12.5px] text-[#4A3712] leading-[1.65]">
+              <RichText text={concept.businessAnalogy} />
+            </div>
           </div>
-          <div className="text-[12.5px] text-[#4A3712] leading-[1.65]">
-            <RichText text={concept.businessAnalogy} />
-          </div>
-        </div>
+        )}
+
+        {/* Granular Q&A Teaser */}
+        {deepQuestions.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onOpenDeepDive(concept)}
+            className="w-full text-left rounded-xl bg-white hover:bg-[#FAFAF8] border border-black/[0.1] p-3.5 space-y-1 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-[0.14em] text-[#7D5B1C]">
+              <span className="inline-flex items-center gap-1">
+                <HelpCircle className="w-3.5 h-3.5 text-[#C9A86A]" />
+                Dúvidas ao Detalhe ({deepQuestions.length})
+              </span>
+              <span className="text-[#63625C]">Abrir →</span>
+            </div>
+            <div className="text-xs font-medium text-[#111110] line-clamp-2">
+              <RichText text={deepQuestions[0].question} />
+            </div>
+          </button>
+        )}
 
         {/* Vendor Implementations Preview */}
         {concept.vendorMappings.length > 0 && (

@@ -67,15 +67,50 @@ const BankingWorkspaceView = lazy(() =>
     default: m.BankingWorkspaceView,
   }))
 );
+const EngineeringLabView = lazy(() =>
+  import('./components/lab/EngineeringLabView').then((m) => ({
+    default: m.EngineeringLabView,
+  }))
+);
 // NOTE: CulinaryWorkspaceView (`src/components/culinary/*` + `src/data/culinary*`) is kept
 // intact in the repository as an invisible draft (`status: 'draft'` in `UNIVERSES`).
 
 type AppScreen = 'home' | 'topic';
 type ActiveUniverseId = 'it-tech' | 'banking-finance';
 type AppTab = TopicDestinationTab;
+type ITRoleTrack = 'all' | 'starter' | 'swe' | 'sre' | 'data-ai' | 'architect';
+
+const IT_ROLE_TRACKS: { id: ITRoleTrack; label: string; submapIds?: string[] }[] = [
+  { id: 'all', label: 'Todos' },
+  {
+    id: 'starter',
+    label: 'Início / PM',
+    submapIds: ['macro-it', 'silicon-to-cloud', 'packet-journey', 'build-ship-app', 'databases-tree', 'enterprise-business-apps'],
+  },
+  {
+    id: 'swe',
+    label: 'Software Eng',
+    submapIds: ['software-architecture-deep', 'production-internals-db-os', 'distributed-systems-internals', 'databases-tree', 'eip-integration', 'build-ship-app'],
+  },
+  {
+    id: 'sre',
+    label: 'Cloud & SRE',
+    submapIds: ['sre-resilience-finops', 'production-internals-db-os', 'cloud-onprem', 'devops-platform', 'cybersecurity-ai', 'networking-protocols'],
+  },
+  {
+    id: 'data-ai',
+    label: 'Dados & IA',
+    submapIds: ['data-odl-adl-edl', 'databases-tree', 'ai-ecosystem', 'ai-production-engineering'],
+  },
+  {
+    id: 'architect',
+    label: 'Architect / Staff',
+    submapIds: ['sa-acronyms-core', 'distributed-systems-internals', 'eip-integration', 'sre-resilience-finops', 'cloud-onprem', 'ai-production-engineering', 'enterprise-business-apps'],
+  },
+];
 
 const VISIBLE_UNIVERSES = UNIVERSES.filter((u) => u.status !== 'draft');
-const VALID_TABS = new Set<AppTab>(['maps', 'explorer', 'acronyms', 'usecases', 'memory']);
+const VALID_TABS = new Set<AppTab>(['maps', 'explorer', 'acronyms', 'usecases', 'lab', 'memory']);
 const VALID_BANKING_TABS = new Set<BankingTab>(['panorama', 'fluxos', 'duvidas', 'glossario']);
 
 function parseInitialRoute() {
@@ -157,6 +192,7 @@ export function App() {
   );
   const [bankingNavTarget, setBankingNavTarget] = useState<BankingNavigationTarget | null>(null);
   const [activeSubmapId, setActiveSubmapId] = useState<string>(initialRoute.submapId);
+  const [activeRoleTrack, setActiveRoleTrack] = useState<ITRoleTrack>('all');
   const [mapDirectionOverrides, setMapDirectionOverrides] = useState<
     Record<string, 'LR' | 'TB'>
   >({});
@@ -331,6 +367,13 @@ export function App() {
     () => SUBMAPS.find((s) => s.id === activeSubmapId) ?? SUBMAPS[0],
     [activeSubmapId]
   );
+
+  const visibleSubmaps = useMemo(() => {
+    const track = IT_ROLE_TRACKS.find((t) => t.id === activeRoleTrack);
+    if (!track?.submapIds) return SUBMAPS;
+    const allowed = new Set(track.submapIds);
+    return SUBMAPS.filter((s) => allowed.has(s.id));
+  }, [activeRoleTrack]);
 
   const submapGraphData = useMemo(() => {
     const idSet = new Set(activeSubmap.conceptIds);
@@ -596,69 +639,100 @@ export function App() {
 
         {/* Center Navigation (Adapts dynamically to active Universe!) */}
         {screen === 'topic' && activeUniverseId === 'it-tech' && (
-          <nav className="hidden md:flex items-center gap-0.5 bg-black/[0.035] p-1 rounded-xl border border-black/[0.06]">
+          <nav className="hidden md:flex items-center gap-0.5 bg-black/[0.035] p-1 rounded-xl border border-black/[0.06] shrink-0">
             <button
               type="button"
               onClick={() => setActiveTab('maps')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 activeTab === 'maps'
                   ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
                   : 'text-[#63625C] hover:text-[#111110]'
               }`}
             >
-              <MapIcon className="w-3.5 h-3.5" />
+              <MapIcon className="w-3.5 h-3.5 shrink-0" />
               <span>Mapas</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('explorer')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 activeTab === 'explorer'
                   ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
                   : 'text-[#63625C] hover:text-[#111110]'
               }`}
             >
-              <GitFork className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Dicionário &</span> Mind-Map
+              <GitFork className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden 2xl:inline">Dicionário &amp;</span>
+              <span>Mind-Map</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('acronyms')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 activeTab === 'acronyms'
                   ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
                   : 'text-[#63625C] hover:text-[#111110]'
               }`}
             >
-              <BookA className="w-3.5 h-3.5" />
+              <BookA className="w-3.5 h-3.5 shrink-0" />
               <span>Siglas</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab('usecases')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
+              onClick={() => {
+                setSelectedConceptId(null);
+                setSelectedRelationId(null);
+                setActiveTab('usecases');
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 activeTab === 'usecases'
                   ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
                   : 'text-[#63625C] hover:text-[#111110]'
               }`}
             >
-              <Briefcase className="w-3.5 h-3.5" />
+              <Briefcase className="w-3.5 h-3.5 shrink-0" />
               <span>Blueprints</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab('memory')}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
+              onClick={() => {
+                setSelectedConceptId(null);
+                setSelectedRelationId(null);
+                setActiveTab('lab');
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                activeTab === 'lab'
+                  ? 'bg-white text-[#111110] shadow-[0_1px_3px_rgba(17,17,16,0.08)]'
+                  : 'text-[#63625C] hover:text-[#111110]'
+              }`}
+            >
+              <Calculator
+                className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'lab' ? 'text-[#C9A86A]' : ''}`}
+              />
+              <span>Lab</span>
+              <span className="hidden xl:inline">&amp; Prod</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedConceptId(null);
+                setSelectedRelationId(null);
+                setActiveTab('memory');
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 activeTab === 'memory'
                   ? 'bg-[#121211] text-[#FAFAF8] shadow-[0_1px_3px_rgba(17,17,16,0.18)]'
                   : 'text-[#63625C] hover:text-[#111110]'
               }`}
             >
-              <Brain className={`w-3.5 h-3.5 ${activeTab === 'memory' ? 'text-[#C9A86A]' : ''}`} />
+              <Brain
+                className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'memory' ? 'text-[#C9A86A]' : ''}`}
+              />
               <span>Memória</span>
               {reviewBadgeCount > 0 && (
                 <span
@@ -778,16 +852,44 @@ export function App() {
             <div className="flex-1 flex min-w-0 h-full overflow-hidden">
               {/* Left Sub-Map Rail */}
               <aside className="w-64 xl:w-72 bg-white border-r border-black/[0.08] flex flex-col shrink-0 hidden md:flex">
-                <div className="px-4 py-3.5 border-b border-black/[0.07] bg-[#FAFAF8]/70">
-                  <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8A82]">
-                    Sub-Mapas · {activeUniverse.shortName} ({SUBMAPS.length})
+                <div className="px-4 py-3.5 border-b border-black/[0.07] bg-[#FAFAF8]/70 space-y-2.5">
+                  <div>
+                    <div className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#8C8A82]">
+                      Sub-Mapas · {activeUniverse.shortName} ({visibleSubmaps.length}/{SUBMAPS.length})
+                    </div>
+                    <p className="text-[11px] text-[#63625C] mt-0.5">
+                      Filtra por perfil ou explora todos os mapas
+                    </p>
                   </div>
-                  <p className="text-[11px] text-[#63625C] mt-0.5">
-                    Do chip de silício à Cloud, EIP, IA e Dados
-                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {IT_ROLE_TRACKS.map((track) => {
+                      const isSel = activeRoleTrack === track.id;
+                      return (
+                        <button
+                          key={track.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveRoleTrack(track.id);
+                            if (track.submapIds && !track.submapIds.includes(activeSubmap.id)) {
+                              setActiveSubmapId(track.submapIds[0]);
+                              setSelectedConceptId(null);
+                              setSelectedRelationId(null);
+                            }
+                          }}
+                          className={`text-[10px] font-medium px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                            isSel
+                              ? 'bg-[#121211] text-[#FAFAF8] border-[#121211]'
+                              : 'bg-white hover:bg-black/[0.03] text-[#63625C] border-black/[0.08]'
+                          }`}
+                        >
+                          {track.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 <div className="flex-1 overflow-y-auto p-2.5 space-y-1">
-                  {SUBMAPS.map((sm) => {
+                  {visibleSubmaps.map((sm) => {
                     const isActive = sm.id === activeSubmap.id;
                     const smMastered = sm.conceptIds.filter(
                       (id) => learningState.conceptMastery[id] === 'mastered'
@@ -981,7 +1083,20 @@ export function App() {
             </Suspense>
           )}
 
-          {/* TAB 5: ACTIVE MEMORY, MASTERY & PROJECT BOOKMARKS */}
+          {/* TAB 5: ENGINEERING LAB & PRODUCTION SURVIVAL */}
+          {activeTab === 'lab' && (
+            <Suspense fallback={<ViewLoader />}>
+              <EngineeringLabView
+                onOpenConceptDeepDive={(c) => {
+                  setSelectedRelationId(null);
+                  setSelectedConceptId(c.id);
+                  setDeepDiveConcept(c);
+                }}
+              />
+            </Suspense>
+          )}
+
+          {/* TAB 6: ACTIVE MEMORY, MASTERY & PROJECT BOOKMARKS */}
           {activeTab === 'memory' && (
             <Suspense fallback={<ViewLoader />}>
               <ActiveMemoryView
@@ -1024,14 +1139,15 @@ export function App() {
       {screen === 'topic' && activeUniverseId === 'it-tech' && (
         <nav
           aria-label="Navegação móvel IT"
-          className="md:hidden shrink-0 bg-white/95 backdrop-blur-md border-t border-black/[0.08] px-1.5 pt-1.5 pb-1.5 safe-bottom z-30"
+          className="md:hidden shrink-0 bg-white/95 backdrop-blur-md border-t border-black/[0.08] px-1 pt-1.5 pb-1.5 safe-bottom z-30"
         >
-          <div className="grid grid-cols-5 gap-1">
+          <div className="grid grid-cols-6 gap-0.5">
             {[
               { id: 'maps' as AppTab, label: 'Mapas', icon: MapIcon },
               { id: 'explorer' as AppTab, label: 'Mind-Map', icon: GitFork },
               { id: 'acronyms' as AppTab, label: 'Siglas', icon: BookA },
               { id: 'usecases' as AppTab, label: 'Blueprints', icon: Briefcase },
+              { id: 'lab' as AppTab, label: 'Lab', icon: Calculator },
               { id: 'memory' as AppTab, label: 'Memória', icon: Brain },
             ].map((item) => {
               const Icon = item.icon;

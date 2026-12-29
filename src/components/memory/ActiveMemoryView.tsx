@@ -19,7 +19,7 @@ import { ArchitectureBuilderChallenge } from './ArchitectureBuilderChallenge';
 import { VisualCardMatchGame } from './VisualCardMatchGame';
 
 type ArenaMode = 'builder' | 'match' | 'quiz';
-type QuizDeck = 'mixed' | 'acronyms' | 'integration' | 'data';
+type QuizDeck = 'incidents' | 'mixed' | 'acronyms' | 'integration' | 'data';
 
 interface QuizQuestion {
   id: string;
@@ -30,6 +30,137 @@ interface QuizQuestion {
   correctIndex: number;
   rationale: string;
 }
+
+const SENIOR_INCIDENT_BANK: QuizQuestion[] = [
+  {
+    id: 'inc-pg-pool',
+    conceptId: 'postgresql',
+    eyebrow: 'INCIDENTE SÉNIOR · BASE DE DADOS',
+    prompt:
+      'Durante a Black Friday, o HPA escala a tua API de 8 para 60 pods. De repente surgem erros `FATAL: sorry, too many clients already` no PostgreSQL. Qual é a remediação arquitetural certa?',
+    options: [
+      'Aumentar `max_connections` do PostgreSQL para 5.000 imediatamente',
+      'Introduzir PgBouncer (Transaction Pooling) à frente do Postgres e limitar a pool por pod',
+      'Trocar todas as queries para `SELECT *` sem transações',
+      'Desativar o autoscaling do Kubernetes permanentemente',
+    ],
+    correctIndex: 1,
+    rationale:
+      'Cada ligação direta no PostgreSQL cria um processo dedicado (~5–10 MB RAM + context switching). PgBouncer multiplexa milhares de ligações de apps sobre dezenas de ligações reais saudáveis.',
+  },
+  {
+    id: 'inc-k8s-liveness',
+    conceptId: 'k8s-scheduling-autoscaling',
+    eyebrow: 'INCIDENTE SÉNIOR · KUBERNETES',
+    prompt:
+      'A base de dados teve um soluço de 12 segundos, mas o serviço ficou em baixo 15 minutos porque todos os 40 pods entraram em `CrashLoopBackOff`. Qual foi o erro de desenho?',
+    options: [
+      'Usar `readinessProbe` com porta HTTP',
+      'Verificar a conectividade da base de dados dentro da `livenessProbe`',
+      'Definir `PodDisruptionBudget` a 80%',
+      'Ter um `preStop: sleep 5` no Deployment',
+    ],
+    correctIndex: 1,
+    rationale:
+      'A `livenessProbe` MATA o contentor quando falha! Nunca deve depender de sistemas externos (BD/APIs), senão um soluço na BD reinicia toda a frota em simultâneo (Thundering Herd).',
+  },
+  {
+    id: 'inc-cache-stampede',
+    conceptId: 'caching-patterns-stampede',
+    eyebrow: 'INCIDENTE STAFF · CACHE & ESCALA',
+    prompt:
+      'Todos os dias à hora certa (10h00, 11h00, 12h00) a CPU da base de dados dispara para 100% durante 40 segundos e depois volta a 15%. Qual é a causa mais provável?',
+    options: [
+      'O DNS expirou à hora certa',
+      'Milhares de chaves de cache carregadas em batch com TTL fixo de 3600s sem Jitter expiraram todas no mesmo segundo (Cache Stampede)',
+      'O TLS 1.3 faz re-handshake de hora a hora',
+      'O Garbage Collector do Redis corre apenas às horas certas',
+    ],
+    correctIndex: 1,
+    rationale:
+      'TTLs idênticos provocam expirações sincronizadas. Adiciona sempre **TTL com Jitter (±15%)** e protege chaves quentes com **Singleflight** ou *Stale-While-Revalidate*.',
+  },
+  {
+    id: 'inc-raft-2dc',
+    conceptId: 'distributed-consensus-raft',
+    eyebrow: 'ARQUITETURA STAFF · SISTEMAS DISTRIBUÍDOS',
+    prompt:
+      'Queres failover automático sem Split-Brain para um cluster `etcd` / Kafka KRaft. Porque é que distribuir 4 nós por 2 datacenters (2 no DC-A + 2 no DC-B) NÃO funciona?',
+    options: [
+      'Porque o Raft só aceita no máximo 3 nós no total',
+      'Porque se 1 DC cair sobram apenas 2 nós, abaixo do quórum de 3 em 4 — o cluster congela para evitar Split-Brain',
+      'Porque o Raft exige replicação assíncrona entre datacenters',
+      'Porque redes entre datacenters bloqueiam pacotes TCP',
+    ],
+    correctIndex: 1,
+    rationale:
+      'Quórum de 4 nós é `⌊4/2⌋ + 1 = 3`. Failover automático seguro em consenso exige número ímpar de nós (3 ou 5) espalhados por **3 zonas de falha** (ex: 2 + 2 + 1 tie-breaker).',
+  },
+  {
+    id: 'inc-kafka-poison',
+    conceptId: 'event-streaming',
+    eyebrow: 'INCIDENTE SÉNIOR · EVENT STREAMING',
+    prompt:
+      'Num tópico Kafka com 6 partições, o lag na partição #3 cresce sem parar há 2 horas enquanto as outras 5 partições estão a zero lag e o consumer está a 100% CPU. O que está a acontecer?',
+    options: [
+      'Uma *Poison Pill* (mensagem malformada) causa exceção e retry infinito bloqueando o offset da partição #3',
+      'O Kafka perdeu o disco da partição #3',
+      'É necessário aumentar para 60 partições imediatamente',
+      'O Schema Registry desligou o consumer group',
+    ],
+    correctIndex: 0,
+    rationale:
+      'Numa partição Kafka o processamento é sequencial por offset. Erros não-recuperáveis (desserialização/schema) têm de ser encaminhados após N tentativas para um **Dead-Letter Topic (DLQ)**.',
+  },
+  {
+    id: 'inc-k8s-502',
+    conceptId: 'k8s-scheduling-autoscaling',
+    eyebrow: 'INCIDENTE SÉNIOR · ZERO-DOWNTIME',
+    prompt:
+      'Cada vez que fazes deploy de uma nova versão em Kubernetes, 0,2% dos utilizadores recebem `502 Bad Gateway` durante 2 segundos. Qual é a correção cirúrgica?',
+    options: [
+      'Desligar o Load Balancer durante o deploy',
+      'Adicionar `lifecycle.preStop: sleep 5` + handler de `SIGTERM` para drenar pedidos enquanto os endpoints propagam',
+      'Aumentar a memória RAM do pod para 8 GiB',
+      'Mudar o protocolo de HTTP/2 para HTTP/1.0',
+    ],
+    correctIndex: 1,
+    rationale:
+      'O `SIGTERM` chega ao pod em paralelo com a remoção do IP no Ingress/kube-proxy. O `preStop` dá margem de segurança para deixar de receber tráfego novo antes de fechar a porta.',
+  },
+  {
+    id: 'inc-uuidv4-btree',
+    conceptId: 'db-indexes-mvcc-locks',
+    eyebrow: 'ENGENHARIA SÉNIOR · BASE DE DADOS',
+    prompt:
+      'Uma tabela de eventos financeiros com 80M linhas usa `UUIDv4` como Primary Key e as escritas estão cada vez mais lentas com I/O de disco altíssimo. Porquê?',
+    options: [
+      'UUIDs ocupam 1 MB por linha no PostgreSQL',
+      'UUIDv4 é aleatório, fragmentando páginas B-Tree por todo o disco e expulsando páginas quentes da RAM (Buffer Pool) — UUIDv7 resolve',
+      'B-Trees não suportam chaves primárias alfanuméricas',
+      'O MVCC desativa índices quando há mais de 50M linhas',
+    ],
+    correctIndex: 1,
+    rationale:
+      'Chaves aleatórias forçam *random I/O* e *page splits* em toda a árvore B-Tree. **UUIDv7** (com prefixo temporal ordenado) mantém inserções sequenciais no fim da árvore.',
+  },
+  {
+    id: 'inc-cloud-egress',
+    conceptId: 'cloud-egress-networking-costs',
+    eyebrow: 'FINOPS STAFF · CLOUD',
+    prompt:
+      'A fatura Cloud subiu €22.000/mês em rede sem aumento de utilizadores externos. A equipa descobriu terabytes de tráfego diário entre pods K8s e Object Storage (S3/GCS). Qual foi a causa?',
+    options: [
+      'O tráfego para S3/GCS está a passar por NAT Gateway pago em vez de VPC Gateway Endpoint / Private Google Access gratuito',
+      'O TLS 1.3 duplica o tamanho de todos os ficheiros',
+      'O Kubernetes cobra por cada pacote TCP interno no mesmo nó',
+      'O DNS está a transferir os ficheiros em base64',
+    ],
+    correctIndex: 0,
+    rationale:
+      'Passar terabytes por NAT Gateways paga processamento por GB + tráfego Cross-AZ! Configurar **VPC Gateway Endpoints / Private Google Access** encaminha tráfego diretamente para S3/GCS a custo zero.',
+  },
+];
 
 interface ActiveMemoryViewProps {
   onSelectConcept: (conceptId: string) => void;
@@ -48,6 +179,9 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 function generateQuiz(deck: QuizDeck): QuizQuestion[] {
+  if (deck === 'incidents') {
+    return shuffle(SENIOR_INCIDENT_BANK).slice(0, 5);
+  }
   const questions: QuizQuestion[] = [];
   if (deck === 'acronyms') {
     const picked = shuffle(ACRONYMS).slice(0, 5);
@@ -405,6 +539,7 @@ export const ActiveMemoryView: React.FC<ActiveMemoryViewProps> = ({
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {[
+                    { id: 'incidents' as QuizDeck, label: 'Incidentes Sénior/Staff' },
                     { id: 'acronyms' as QuizDeck, label: 'Siglas SA' },
                     { id: 'integration' as QuizDeck, label: 'Integração & Rede' },
                     { id: 'data' as QuizDeck, label: 'Dados & BD' },
@@ -457,7 +592,7 @@ export const ActiveMemoryView: React.FC<ActiveMemoryViewProps> = ({
                   </div>
 
                   <h3 className="font-editorial text-xl sm:text-2xl text-[#111110] font-normal leading-snug">
-                    {currentQuiz.prompt}
+                    <RichText text={currentQuiz.prompt} />
                   </h3>
 
                   <div className="grid grid-cols-1 gap-2.5">
@@ -490,7 +625,9 @@ export const ActiveMemoryView: React.FC<ActiveMemoryViewProps> = ({
                           <span className="font-mono text-[11px] font-semibold opacity-70 mt-0.5 shrink-0">
                             {letter}
                           </span>
-                          <span className="flex-1 leading-snug">{opt}</span>
+                          <span className="flex-1 leading-snug">
+                            <RichText text={opt} />
+                          </span>
                           {pickedOption !== null && isCorrect && (
                             <Check className="w-4 h-4 text-[#C9A86A] shrink-0 mt-0.5" />
                           )}
