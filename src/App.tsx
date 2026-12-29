@@ -14,9 +14,11 @@ import {
   Link2,
   Map as MapIcon,
   Search,
+  Sparkles,
   Workflow,
 } from 'lucide-react';
 import { knowledgeGraph, SUBMAPS, UNIVERSES, USE_CASES } from './data';
+import { getExamplesForSubmap } from './data/realWorldExamples';
 import { AccountMenuButton } from './components/auth/AccountMenuButton';
 import type {
   BankingNavigationTarget,
@@ -70,6 +72,11 @@ const BankingWorkspaceView = lazy(() =>
 const EngineeringLabView = lazy(() =>
   import('./components/lab/EngineeringLabView').then((m) => ({
     default: m.EngineeringLabView,
+  }))
+);
+const RealWorldExamplesModal = lazy(() =>
+  import('./components/map/RealWorldExamplesModal').then((m) => ({
+    default: m.RealWorldExamplesModal,
   }))
 );
 // NOTE: CulinaryWorkspaceView (`src/components/culinary/*` + `src/data/culinary*`) is kept
@@ -244,6 +251,7 @@ export function App() {
   // Modals & Share feedback
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false);
+  const [isRealExamplesOpen, setIsRealExamplesOpen] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   const isRestoringFromPopState = useRef(false);
   const hasMountedHistory = useRef(false);
@@ -1042,19 +1050,33 @@ export function App() {
                     onSelectRelation={handleSelectRelation}
                     mapKey={`submap-${activeSubmap.id}`}
                     headerOverlay={
-                      <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_4px_16px_rgba(17,17,16,0.06)] max-w-[calc(100vw-24px)] sm:max-w-lg">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: activeSubmap.accentColor }}
-                          />
-                          <h1 className="font-editorial text-[14.5px] sm:text-[18px] font-normal text-[#111110] truncate">
-                            {activeSubmap.title}
-                          </h1>
+                      <div className="bg-white/95 backdrop-blur-md border border-black/[0.08] rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 shadow-[0_4px_16px_rgba(17,17,16,0.06)] max-w-[calc(100vw-24px)] sm:max-w-xl space-y-2">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="w-2 h-2 rounded-full shrink-0"
+                                style={{ backgroundColor: activeSubmap.accentColor }}
+                              />
+                              <h1 className="font-editorial text-[14.5px] sm:text-[18px] font-normal text-[#111110] truncate">
+                                {activeSubmap.title}
+                              </h1>
+                            </div>
+                            <p className="hidden sm:block text-[11px] text-[#63625C] mt-0.5 leading-snug line-clamp-2">
+                              {activeSubmap.description}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsRealExamplesOpen(true)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#121211] hover:bg-[#262624] text-[#FAFAF8] text-[11px] font-medium shrink-0 transition-colors cursor-pointer shadow-xs whitespace-nowrap"
+                          >
+                            <Sparkles className="w-3.5 h-3.5 text-[#C9A86A]" />
+                            <span>
+                              Exemplos Reais ({getExamplesForSubmap(activeSubmap.id).length})
+                            </span>
+                          </button>
                         </div>
-                        <p className="hidden sm:block text-[11px] text-[#63625C] mt-0.5 leading-snug line-clamp-2">
-                          {activeSubmap.description}
-                        </p>
                       </div>
                     }
                   />
@@ -1290,6 +1312,26 @@ export function App() {
           <RoadmapAuthModal
             isOpen={isRoadmapOpen}
             onClose={() => setIsRoadmapOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* REAL-WORLD VISUAL EXAMPLES MODAL INSIDE OPENED MAPS */}
+      {isRealExamplesOpen && (
+        <Suspense fallback={null}>
+          <RealWorldExamplesModal
+            isOpen={isRealExamplesOpen}
+            submapId={activeSubmap.id}
+            submapTitle={activeSubmap.shortTitle}
+            onClose={() => setIsRealExamplesOpen(false)}
+            onSelectConcept={(conceptId) => {
+              const target = knowledgeGraph.getConcept(conceptId);
+              if (target) {
+                setSelectedRelationId(null);
+                setSelectedConceptId(conceptId);
+                setDeepDiveConcept(target);
+              }
+            }}
           />
         </Suspense>
       )}

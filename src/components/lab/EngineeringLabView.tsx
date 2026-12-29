@@ -2,9 +2,11 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
+  Award,
   Calculator,
   Clock,
   Cpu,
+  FlaskConical,
   HelpCircle,
   Search,
   SlidersHorizontal,
@@ -15,11 +17,14 @@ import { getConceptProductionData } from '../../data/productionEnrichment';
 import { normalizeText } from '../../engine/graphEngine';
 import type { Concept } from '../../types/schema';
 import { RichText } from '../common/RichText';
+import { RealWorldTestsPanel } from './RealWorldTestsPanel';
+import { SolutionSandboxLab } from './SolutionSandboxLab';
 
 interface EngineeringLabViewProps {
   onOpenConceptDeepDive: (concept: Concept) => void;
 }
 
+type LabWorkspaceSection = 'sandbox' | 'tests' | 'calculators' | 'manual';
 type LabTool = 'sla' | 'capacity' | 'latencies';
 type ManualTab = 'failures' | 'questions';
 
@@ -52,6 +57,7 @@ function formatDurationMinutes(minutes: number): string {
 export const EngineeringLabView: React.FC<EngineeringLabViewProps> = ({
   onOpenConceptDeepDive,
 }) => {
+  const [activeSection, setActiveSection] = useState<LabWorkspaceSection>('sandbox');
   const [labTool, setLabTool] = useState<LabTool>('sla');
   const [manualTab, setManualTab] = useState<ManualTab>('failures');
   const [query, setQuery] = useState('');
@@ -148,23 +154,75 @@ export const EngineeringLabView: React.FC<EngineeringLabViewProps> = ({
     <div className="flex-1 overflow-y-auto bg-[#FAFAF8]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-6 sm:py-9 space-y-8">
         {/* Editorial Header */}
-        <div className="pb-5 border-b border-black/[0.09] space-y-2">
-          <div className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#7D5B1C] flex items-center gap-2">
-            <Cpu className="w-3.5 h-3.5 text-[#C9A86A]" />
-            <span>Laboratório de Engenharia · Produção, Escala &amp; Números Reais</span>
+        <div className="pb-5 border-b border-black/[0.09] space-y-4">
+          <div className="space-y-2">
+            <div className="text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#7D5B1C] flex items-center gap-2">
+              <Cpu className="w-3.5 h-3.5 text-[#C9A86A]" />
+              <span>Laboratório de Engenharia · Sandbox, Revisões Staff &amp; Produção</span>
+            </div>
+            <h1 className="font-editorial text-3xl sm:text-[40px] leading-[1.08] text-[#111110] font-normal">
+              Testar soluções reais{' '}
+              <span className="italic text-[#4A4944]">antes de irem a produção.</span>
+            </h1>
+            <p className="text-[13.5px] text-[#63625C] max-w-2xl leading-relaxed">
+              Constrói e stress-testa arquiteturas no Sandbox, guarda pareceres para revisão, resolve
+              casos de mundo real, dimensiona sistemas e consulta falhas reais de produção.
+            </p>
           </div>
-          <h1 className="font-editorial text-3xl sm:text-[40px] leading-[1.08] text-[#111110] font-normal">
-            Testar matemática de sistemas{' '}
-            <span className="italic text-[#4A4944]">e sobreviver a produção.</span>
-          </h1>
-          <p className="text-[13.5px] text-[#63625C] max-w-2xl leading-relaxed">
-            Ferramentas práticas usadas por Engenheiros Seniores, SREs e Solution Architects para
-            calcular SLAs compostos, dimensionar capacidade e diagnosticar falhas reais em produção.
-          </p>
+
+          {/* 4-Tab Lab Workspace Switcher */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {[
+              { id: 'sandbox' as LabWorkspaceSection, label: 'Sandbox de Soluções', badge: 'Review Staff', icon: FlaskConical },
+              { id: 'tests' as LabWorkspaceSection, label: 'Testes de Mundo Real', badge: '6 Casos', icon: Award },
+              { id: 'calculators' as LabWorkspaceSection, label: 'Calculadoras & Escalas', badge: 'SLA / QPS', icon: Calculator },
+              { id: 'manual' as LabWorkspaceSection, label: 'Manual de Produção', badge: `${allFailureEntries.length} Falhas`, icon: AlertTriangle },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isAct = activeSection === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveSection(tab.id)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                    isAct
+                      ? 'bg-[#121211] text-[#FAFAF8] border-[#121211] shadow-xs'
+                      : 'bg-white text-[#4A4944] border-black/[0.09] hover:border-black/[0.25]'
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 ${isAct ? 'text-[#C9A86A]' : 'text-[#8C8A82]'}`} />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                      isAct ? 'bg-white/15 text-[#C9A86A]' : 'bg-[#FAFAF8] text-[#63625C]'
+                    }`}
+                  >
+                    {tab.badge}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* INTERACTIVE ENGINEERING CALCULATORS PLATE */}
-        <section className="rounded-[24px] bg-[#121211] text-[#FAFAF8] overflow-hidden shadow-[0_20px_54px_-24px_rgba(17,17,16,0.5)]">
+        {/* SECTION 1: INTERACTIVE ARCHITECTURE SOLUTION SANDBOX & REVIEW */}
+        {activeSection === 'sandbox' && (
+          <div className="atlas-lens-enter">
+            <SolutionSandboxLab />
+          </div>
+        )}
+
+        {/* SECTION 2: SERIOUS REAL-WORLD SOLUTION TESTS */}
+        {activeSection === 'tests' && (
+          <div className="atlas-lens-enter">
+            <RealWorldTestsPanel />
+          </div>
+        )}
+
+        {/* SECTION 3: INTERACTIVE ENGINEERING CALCULATORS PLATE */}
+        {activeSection === 'calculators' && (
+        <section className="atlas-lens-enter rounded-[24px] bg-[#121211] text-[#FAFAF8] overflow-hidden shadow-[0_20px_54px_-24px_rgba(17,17,16,0.5)]">
           {/* Switcher */}
           <div className="px-5 sm:px-7 py-4 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#C9A86A]">
@@ -521,9 +579,11 @@ export const EngineeringLabView: React.FC<EngineeringLabViewProps> = ({
             </div>
           )}
         </section>
+        )}
 
-        {/* PRODUCTION SURVIVAL MANUAL: FAILURE MODES & SENIORITY Q&A */}
-        <section className="space-y-4">
+        {/* SECTION 4: PRODUCTION SURVIVAL MANUAL: FAILURE MODES & SENIORITY Q&A */}
+        {activeSection === 'manual' && (
+        <section className="atlas-lens-enter space-y-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-black/[0.08]">
             <div className="space-y-1">
               <div className="text-[10.5px] font-mono uppercase tracking-[0.16em] text-[#8C8A82]">
@@ -696,6 +756,7 @@ export const EngineeringLabView: React.FC<EngineeringLabViewProps> = ({
             </div>
           )}
         </section>
+        )}
       </div>
     </div>
   );
