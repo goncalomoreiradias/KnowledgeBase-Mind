@@ -3,22 +3,25 @@ import {
   BookA,
   Brain,
   Briefcase,
+  Calculator,
   Check,
-  ChefHat,
   ChevronDown,
-  Flame,
   GitFork,
+  HelpCircle,
   Home,
+  Landmark,
   Layers,
   Link2,
   Map as MapIcon,
-  NotebookPen,
   Search,
-  UtensilsCrossed,
+  Workflow,
 } from 'lucide-react';
 import { knowledgeGraph, SUBMAPS, UNIVERSES, USE_CASES } from './data';
 import { AccountMenuButton } from './components/auth/AccountMenuButton';
-import type { CulinaryTab } from './components/culinary/CulinaryWorkspaceView';
+import type {
+  BankingNavigationTarget,
+  BankingTab,
+} from './components/banking/BankingWorkspaceView';
 import { QuickPreviewDrawer } from './components/detail/QuickPreviewDrawer';
 import { RelationPreviewDrawer } from './components/detail/RelationPreviewDrawer';
 import {
@@ -31,6 +34,7 @@ import { KnowledgeMapCanvas } from './components/map/KnowledgeMapCanvas';
 import { CommandSearchModal } from './components/search/CommandSearchModal';
 import { useLearningState } from './hooks/useLearningState';
 import { useMobileEdgeSwipeBack } from './hooks/useMobileEdgeSwipeBack';
+import type { BankingPillarId } from './types/banking';
 import type { Concept } from './types/schema';
 
 // Code-split heavy views & modals for faster initial load (especially on mobile)
@@ -58,18 +62,21 @@ const ConceptDeepDiveModal = lazy(() =>
 const RoadmapAuthModal = lazy(() =>
   import('./components/modals/RoadmapAuthModal').then((m) => ({ default: m.RoadmapAuthModal }))
 );
-const CulinaryWorkspaceView = lazy(() =>
-  import('./components/culinary/CulinaryWorkspaceView').then((m) => ({
-    default: m.CulinaryWorkspaceView,
+const BankingWorkspaceView = lazy(() =>
+  import('./components/banking/BankingWorkspaceView').then((m) => ({
+    default: m.BankingWorkspaceView,
   }))
 );
+// NOTE: CulinaryWorkspaceView (`src/components/culinary/*` + `src/data/culinary*`) is kept
+// intact in the repository as an invisible draft (`status: 'draft'` in `UNIVERSES`).
 
 type AppScreen = 'home' | 'topic';
-type ActiveUniverseId = 'it-tech' | 'culinary';
+type ActiveUniverseId = 'it-tech' | 'banking-finance';
 type AppTab = TopicDestinationTab;
 
+const VISIBLE_UNIVERSES = UNIVERSES.filter((u) => u.status !== 'draft');
 const VALID_TABS = new Set<AppTab>(['maps', 'explorer', 'acronyms', 'usecases', 'memory']);
-const VALID_CULINARY_TABS = new Set<CulinaryTab>(['recipes', 'pantry', 'techniques', 'kitchen']);
+const VALID_BANKING_TABS = new Set<BankingTab>(['panorama', 'fluxos', 'duvidas', 'glossario']);
 
 function parseInitialRoute() {
   if (typeof window === 'undefined') {
@@ -77,7 +84,7 @@ function parseInitialRoute() {
       screen: 'home' as AppScreen,
       universeId: 'it-tech' as ActiveUniverseId,
       tab: 'maps' as AppTab,
-      culinaryTab: 'recipes' as CulinaryTab,
+      bankingTab: 'panorama' as BankingTab,
       submapId: SUBMAPS[0].id,
       bpId: USE_CASES[0].id,
       conceptId: null as string | null,
@@ -90,16 +97,23 @@ function parseInitialRoute() {
   const bpParam = params.get('bp');
   const conceptParam = params.get('concept');
 
-  const isCulinary = universeParam === 'culinary';
-  const hasDeepLink = Boolean(universeParam || tabParam || submapParam || bpParam || conceptParam);
+  const isBanking = universeParam === 'banking-finance';
+  const hasDeepLink = Boolean(
+    isBanking ||
+      universeParam === 'it-tech' ||
+      tabParam ||
+      submapParam ||
+      bpParam ||
+      conceptParam
+  );
 
-  const culinaryTab: CulinaryTab =
-    tabParam && VALID_CULINARY_TABS.has(tabParam as CulinaryTab)
-      ? (tabParam as CulinaryTab)
-      : 'recipes';
+  const bankingTab: BankingTab =
+    tabParam && VALID_BANKING_TABS.has(tabParam as BankingTab)
+      ? (tabParam as BankingTab)
+      : 'panorama';
 
   const tab: AppTab =
-    !isCulinary && tabParam && VALID_TABS.has(tabParam as AppTab)
+    !isBanking && tabParam && VALID_TABS.has(tabParam as AppTab)
       ? (tabParam as AppTab)
       : bpParam
       ? 'usecases'
@@ -109,13 +123,13 @@ function parseInitialRoute() {
   const bpId =
     bpParam && USE_CASES.some((u) => u.id === bpParam) ? bpParam : USE_CASES[0].id;
   const conceptId =
-    !isCulinary && conceptParam && knowledgeGraph.getConcept(conceptParam) ? conceptParam : null;
+    !isBanking && conceptParam && knowledgeGraph.getConcept(conceptParam) ? conceptParam : null;
 
   return {
     screen: (hasDeepLink ? 'topic' : 'home') as AppScreen,
-    universeId: (isCulinary ? 'culinary' : 'it-tech') as ActiveUniverseId,
+    universeId: (isBanking ? 'banking-finance' : 'it-tech') as ActiveUniverseId,
     tab,
-    culinaryTab,
+    bankingTab,
     submapId,
     bpId,
     conceptId,
@@ -138,9 +152,10 @@ export function App() {
     initialRoute.universeId
   );
   const [activeTab, setActiveTab] = useState<AppTab>(initialRoute.tab);
-  const [activeCulinaryTab, setActiveCulinaryTab] = useState<CulinaryTab>(
-    initialRoute.culinaryTab
+  const [activeBankingTab, setActiveBankingTab] = useState<BankingTab>(
+    initialRoute.bankingTab
   );
+  const [bankingNavTarget, setBankingNavTarget] = useState<BankingNavigationTarget | null>(null);
   const [activeSubmapId, setActiveSubmapId] = useState<string>(initialRoute.submapId);
   const [mapDirectionOverrides, setMapDirectionOverrides] = useState<
     Record<string, 'LR' | 'TB'>
@@ -185,9 +200,9 @@ export function App() {
     let nextUrl = window.location.pathname;
     if (screen === 'topic') {
       const params = new URLSearchParams();
-      if (activeUniverseId === 'culinary') {
-        params.set('universe', 'culinary');
-        params.set('tab', activeCulinaryTab);
+      if (activeUniverseId === 'banking-finance') {
+        params.set('universe', 'banking-finance');
+        params.set('tab', activeBankingTab);
       } else {
         params.set('tab', activeTab);
         if (activeTab === 'maps') params.set('submap', activeSubmapId);
@@ -213,7 +228,7 @@ export function App() {
     screen,
     activeUniverseId,
     activeTab,
-    activeCulinaryTab,
+    activeBankingTab,
     activeSubmapId,
     activeUseCaseId,
     deepDiveConcept,
@@ -228,7 +243,7 @@ export function App() {
       setScreen(route.screen);
       setActiveUniverseId(route.universeId);
       setActiveTab(route.tab);
-      setActiveCulinaryTab(route.culinaryTab);
+      setActiveBankingTab(route.bankingTab);
       setActiveSubmapId(route.submapId);
       setActiveUseCaseId(route.bpId);
       setSelectedConceptId(null);
@@ -359,13 +374,37 @@ export function App() {
     setScreen('topic');
   };
 
-  const handleEnterCulinaryTopic = (tab: CulinaryTab = 'recipes') => {
-    setActiveUniverseId('culinary');
-    setActiveCulinaryTab(tab);
+  const handleEnterBankingTopic = (
+    tab: BankingTab = 'panorama',
+    target?: BankingNavigationTarget
+  ) => {
+    setActiveUniverseId('banking-finance');
+    setActiveBankingTab(tab);
+    if (target) {
+      setBankingNavTarget(target);
+    }
     setSelectedConceptId(null);
     setSelectedRelationId(null);
     setDeepDiveConcept(null);
     setScreen('topic');
+  };
+
+  const handleSelectBankingFromSearch = (
+    pillarId: BankingPillarId,
+    topicId: string,
+    questionId?: string
+  ) => {
+    handleEnterBankingTopic('panorama', {
+      pillarId,
+      topicId,
+      questionId: questionId ?? null,
+    });
+  };
+
+  const handleSelectBankingGlossaryFromSearch = (termQuery: string) => {
+    handleEnterBankingTopic('glossario', {
+      glossaryQuery: termQuery,
+    });
   };
 
   const handleSelectConcept = (conceptId: string) => {
@@ -414,13 +453,21 @@ export function App() {
     setScreen('topic');
   };
 
+  const isBankingTheme = screen === 'topic' && activeUniverseId === 'banking-finance';
+
   return (
-    <div className="h-[100dvh] w-screen flex flex-col overflow-hidden bg-[#FAFAF8] text-[#111110]">
+    <div
+      className={`h-[100dvh] w-screen flex flex-col overflow-hidden ${
+        isBankingTheme ? 'bg-[#F6F3EC] text-[#10201B]' : 'bg-[#FAFAF8] text-[#111110]'
+      }`}
+    >
       {/* Top Global Navigation Header */}
       <header
         className={`h-14 px-3.5 sm:px-7 flex items-center justify-between gap-2 sm:gap-3 shrink-0 z-30 transition-colors duration-300 ${
           screen === 'home'
             ? 'bg-[#FAFAF8]/85 backdrop-blur-md border-b border-black/[0.06]'
+            : isBankingTheme
+            ? 'bg-[#F6F3EC]/95 backdrop-blur-md border-b border-[#0B1F1A]/[0.1]'
             : 'bg-white/95 backdrop-blur-md border-b border-black/[0.08]'
         }`}
       >
@@ -449,12 +496,22 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setIsUniverseMenuOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/[0.035] hover:bg-black/[0.065] border border-black/[0.07] text-xs font-medium text-[#111110] transition-colors cursor-pointer"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                    isBankingTheme
+                      ? 'bg-[#0B1F1A] hover:bg-[#13322A] border-[#0B1F1A] text-[#F6F3EC]'
+                      : 'bg-black/[0.035] hover:bg-black/[0.065] border-black/[0.07] text-[#111110]'
+                  }`}
                   title="Trocar de Universo ou voltar ao Início"
                 >
-                  <Layers className="w-3.5 h-3.5 text-[#63625C]" />
+                  {isBankingTheme ? (
+                    <Landmark className="w-3.5 h-3.5 text-[#D4B475]" />
+                  ) : (
+                    <Layers className="w-3.5 h-3.5 text-[#63625C]" />
+                  )}
                   <span>{activeUniverse.shortName}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#8C8A82]" />
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 ${isBankingTheme ? 'text-[#9CB5AC]' : 'text-[#8C8A82]'}`}
+                  />
                 </button>
 
                 {isUniverseMenuOpen && (
@@ -475,7 +532,7 @@ export function App() {
                       Edições MindAtlas
                     </div>
                     <div className="space-y-1">
-                      {UNIVERSES.map((u) => {
+                      {VISIBLE_UNIVERSES.map((u) => {
                         const isActive = u.status === 'active';
                         const isCurrent = u.id === activeUniverseId;
                         return (
@@ -485,11 +542,13 @@ export function App() {
                             onClick={() => {
                               setIsUniverseMenuOpen(false);
                               if (u.id === 'it-tech') handleEnterITTopic('maps');
-                              if (u.id === 'culinary') handleEnterCulinaryTopic('recipes');
+                              if (u.id === 'banking-finance') handleEnterBankingTopic('panorama');
                             }}
                             className={`w-full text-left p-2.5 rounded-xl border transition-colors ${
                               isCurrent
-                                ? 'bg-[#121211] text-[#FAFAF8] border-[#121211] cursor-pointer'
+                                ? u.id === 'banking-finance'
+                                  ? 'bg-[#0B1F1A] text-[#F6F3EC] border-[#0B1F1A] cursor-pointer'
+                                  : 'bg-[#121211] text-[#FAFAF8] border-[#121211] cursor-pointer'
                                 : isActive
                                 ? 'bg-[#FAFAF8] hover:bg-black/[0.04] border-black/[0.08] cursor-pointer'
                                 : 'bg-transparent border-transparent opacity-50 cursor-default'
@@ -504,7 +563,7 @@ export function App() {
                                 {u.name}
                               </span>
                               {isCurrent ? (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#C9A86A]">
+                                <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#D4B475]">
                                   <Check className="w-3 h-3" /> Atual
                                 </span>
                               ) : isActive ? (
@@ -519,7 +578,7 @@ export function App() {
                             </div>
                             <p
                               className={`text-[11px] mt-1 leading-snug ${
-                                isCurrent ? 'text-[#A8A69E]' : 'text-[#63625C]'
+                                isCurrent ? 'text-[#B8C7C1]' : 'text-[#63625C]'
                               }`}
                             >
                               {u.tagline}
@@ -616,40 +675,32 @@ export function App() {
           </nav>
         )}
 
-        {/* Center Navigation for EDITION II: CULINÁRIA & GASTRONOMIA */}
-        {screen === 'topic' && activeUniverseId === 'culinary' && (
-          <nav className="hidden md:flex items-center gap-0.5 bg-black/[0.035] p-1 rounded-xl border border-black/[0.06]">
+        {/* Center Navigation for EDITION II: BANCA & MERCADOS FINANCEIROS */}
+        {screen === 'topic' && activeUniverseId === 'banking-finance' && (
+          <nav className="hidden md:flex items-center gap-0.5 bg-[#0B1F1A]/[0.06] p-1 rounded-xl border border-[#0B1F1A]/[0.09]">
             {(
               [
-                { id: 'recipes' as CulinaryTab, label: 'Receitas', icon: UtensilsCrossed },
-                { id: 'pantry' as CulinaryTab, label: 'Despensa & Sabores', icon: ChefHat },
-                { id: 'techniques' as CulinaryTab, label: 'Técnicas', icon: Flame },
-                { id: 'kitchen' as CulinaryTab, label: 'A Minha Cozinha', icon: NotebookPen },
+                { id: 'panorama' as BankingTab, label: 'Visão de Todo', icon: Landmark },
+                { id: 'fluxos' as BankingTab, label: 'Circuitos', icon: Workflow },
+                { id: 'duvidas' as BankingTab, label: 'Banco de Dúvidas', icon: HelpCircle },
+                { id: 'glossario' as BankingTab, label: 'Rácios & Lab', icon: Calculator },
               ] as const
             ).map((item) => {
               const Icon = item.icon;
-              const isAct = activeCulinaryTab === item.id;
+              const isAct = activeBankingTab === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveCulinaryTab(item.id)}
+                  onClick={() => setActiveBankingTab(item.id)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 cursor-pointer ${
                     isAct
-                      ? item.id === 'kitchen'
-                        ? 'bg-[#1A1512] text-[#FAFAF8] shadow-xs'
-                        : 'bg-white text-[#1A1512] shadow-[0_1px_3px_rgba(26,21,18,0.08)]'
-                      : 'text-[#63625C] hover:text-[#1A1512]'
+                      ? 'bg-[#0B1F1A] text-[#F6F3EC] shadow-[0_2px_8px_rgba(11,31,26,0.2)]'
+                      : 'text-[#4C5B55] hover:text-[#10201B]'
                   }`}
                 >
                   <Icon
-                    className={`w-3.5 h-3.5 ${
-                      isAct && item.id === 'kitchen'
-                        ? 'text-[#D4A843]'
-                        : isAct
-                        ? 'text-[#B84A2E]'
-                        : ''
-                    }`}
+                    className={`w-3.5 h-3.5 ${isAct ? 'text-[#D4B475]' : 'text-[#0F4C3A]/75'}`}
                   />
                   <span>{item.label}</span>
                 </button>
@@ -706,16 +757,17 @@ export function App() {
       {screen === 'home' ? (
         <MindAtlasHomeView
           onEnterITTopic={handleEnterITTopic}
-          onEnterCulinaryTopic={handleEnterCulinaryTopic}
+          onEnterBankingTopic={(tab) => handleEnterBankingTopic(tab ?? 'panorama')}
           onQuickSearch={handleSearchQueryInMindMap}
           onOpenRoadmap={() => setIsRoadmapOpen(true)}
         />
-      ) : activeUniverseId === 'culinary' ? (
-        /* SCREEN 2B: EDITION II — CULINÁRIA & GASTRONOMIA WORKSPACE */
+      ) : activeUniverseId === 'banking-finance' ? (
+        /* SCREEN 2B: EDITION II — BANCA & MERCADOS FINANCEIROS WORKSPACE */
         <Suspense fallback={<ViewLoader />}>
-          <CulinaryWorkspaceView
-            activeTab={activeCulinaryTab}
-            onChangeTab={setActiveCulinaryTab}
+          <BankingWorkspaceView
+            activeTab={activeBankingTab}
+            onChangeTab={setActiveBankingTab}
+            externalTarget={bankingNavTarget}
           />
         </Suspense>
       ) : (
@@ -1015,32 +1067,32 @@ export function App() {
         </nav>
       )}
 
-      {screen === 'topic' && activeUniverseId === 'culinary' && (
+      {screen === 'topic' && activeUniverseId === 'banking-finance' && (
         <nav
-          aria-label="Navegação móvel Culinária"
-          className="md:hidden shrink-0 bg-white/95 backdrop-blur-md border-t border-black/[0.08] px-1.5 pt-1.5 pb-1.5 safe-bottom z-30"
+          aria-label="Navegação móvel Banca & Mercados"
+          className="md:hidden shrink-0 bg-[#F6F3EC]/95 backdrop-blur-md border-t border-[#0B1F1A]/[0.1] px-1.5 pt-1.5 pb-1.5 safe-bottom z-30"
         >
           <div className="grid grid-cols-4 gap-1">
             {[
-              { id: 'recipes' as CulinaryTab, label: 'Receitas', icon: UtensilsCrossed },
-              { id: 'pantry' as CulinaryTab, label: 'Despensa', icon: ChefHat },
-              { id: 'techniques' as CulinaryTab, label: 'Técnicas', icon: Flame },
-              { id: 'kitchen' as CulinaryTab, label: 'Cozinha', icon: NotebookPen },
+              { id: 'panorama' as BankingTab, label: 'Visão Geral', icon: Landmark },
+              { id: 'fluxos' as BankingTab, label: 'Circuitos', icon: Workflow },
+              { id: 'duvidas' as BankingTab, label: 'Dúvidas', icon: HelpCircle },
+              { id: 'glossario' as BankingTab, label: 'Rácios', icon: Calculator },
             ].map((item) => {
               const Icon = item.icon;
-              const isAct = activeCulinaryTab === item.id;
+              const isAct = activeBankingTab === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveCulinaryTab(item.id)}
+                  onClick={() => setActiveBankingTab(item.id)}
                   className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl transition-all cursor-pointer ${
                     isAct
-                      ? 'bg-[#1A1512] text-[#FAFAF8]'
-                      : 'text-[#63625C] hover:text-[#1A1512]'
+                      ? 'bg-[#0B1F1A] text-[#F6F3EC]'
+                      : 'text-[#4C5B55] hover:text-[#10201B]'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isAct ? 'text-[#D4A843]' : ''}`} />
+                  <Icon className={`w-4 h-4 ${isAct ? 'text-[#D4B475]' : ''}`} />
                   <span className="text-[10px] font-medium leading-none">{item.label}</span>
                 </button>
               );
@@ -1089,6 +1141,8 @@ export function App() {
           setActiveTab('usecases');
           setScreen('topic');
         }}
+        onSelectBankingTopic={handleSelectBankingFromSearch}
+        onSelectBankingGlossary={handleSelectBankingGlossaryFromSearch}
       />
 
       {/* SCALABILITY & MULTI-UNIVERSE ROADMAP MODAL */}

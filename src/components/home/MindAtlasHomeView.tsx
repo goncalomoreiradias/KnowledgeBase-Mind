@@ -1,18 +1,16 @@
 import React, { useState } from 'react';
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react';
 import { ACRONYMS, ALL_CONCEPTS, RELATIONS, SUBMAPS, USE_CASES } from '../../data';
-import { CULINARY_INGREDIENTS_DISPLAY } from '../../data/culinaryStats';
-import { SIGNATURE_RECIPES } from '../../data/culinaryRecipes';
-import { CULINARY_TECHNIQUES } from '../../data/culinaryTechniques';
-import { useCulinaryState } from '../../hooks/useCulinaryState';
+import { BANKING_STATS } from '../../data/banking';
 import { useLearningState } from '../../hooks/useLearningState';
-import type { CulinaryTab } from '../culinary/CulinaryWorkspaceView';
+import { BankingHomeArtwork } from '../banking/BankingEcosystemDiagram';
+import type { BankingTab } from '../banking/BankingWorkspaceView';
 
 export type TopicDestinationTab = 'maps' | 'explorer' | 'acronyms' | 'usecases' | 'memory';
 
 interface MindAtlasHomeViewProps {
   onEnterITTopic: (tab?: TopicDestinationTab, submapId?: string) => void;
-  onEnterCulinaryTopic: (tab?: CulinaryTab) => void;
+  onEnterBankingTopic: (tab?: BankingTab) => void;
   onQuickSearch: (query: string) => void;
   onOpenRoadmap: () => void;
 }
@@ -73,18 +71,18 @@ const CURATED_PATHWAYS = [
 const UPCOMING_EDITIONS = [
   {
     roman: 'III',
-    title: 'Banca, Mercados & Regulação',
-    scope: 'Core bancário, pagamentos SEPA/SWIFT, risco de crédito, Basileia e DORA.',
-  },
-  {
-    roman: 'IV',
     title: 'Produto, Estratégia & Negócio',
     scope: 'Product Discovery, modelos de receita, pricing, unit economics e retenção.',
   },
   {
-    roman: 'V',
+    roman: 'IV',
     title: 'Arquitetura Empresarial & Decisão',
     scope: 'Operating models, governação executiva, make vs buy e gestão de portefólio.',
+  },
+  {
+    roman: 'V',
+    title: 'Macroeconomia & Geopolítica Global',
+    scope: 'Ciclos económicos, cadeias de valor, energia, comércio internacional e divisas.',
   },
 ];
 
@@ -255,14 +253,14 @@ const AtlasConstellationArt: React.FC<{ activePillar: number | null }> = ({ acti
 
 export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
   onEnterITTopic,
-  onEnterCulinaryTopic,
+  onEnterBankingTopic,
   onQuickSearch,
   onOpenRoadmap,
 }) => {
   const [heroQuery, setHeroQuery] = useState('');
   const [hoveredPillar, setHoveredPillar] = useState<number | null>(null);
+  const [hoveredBankingPillar, setHoveredBankingPillar] = useState<number | null>(null);
   const { state: learningState } = useLearningState();
-  const { state: culinaryState } = useCulinaryState();
 
   const masteredCount = ALL_CONCEPTS.filter(
     (c) => learningState.conceptMastery[c.id] === 'mastered'
@@ -312,6 +310,38 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
     },
   ];
 
+  const bankingPillars: {
+    index: string;
+    label: string;
+    detail: string;
+    tab: BankingTab;
+  }[] = [
+    {
+      index: '01',
+      label: 'Visão de Todo (4 Níveis)',
+      detail: `${BANKING_STATS.pillars} pilares → mecanismos → detalhe`,
+      tab: 'panorama',
+    },
+    {
+      index: '02',
+      label: 'Circuitos do Dinheiro',
+      detail: `${BANKING_STATS.circuits} fluxos BCE, Bolsa, SEPA & Crises`,
+      tab: 'fluxos',
+    },
+    {
+      index: '03',
+      label: 'Banco de Dúvidas',
+      detail: `${BANKING_STATS.questions} perguntas reais respondidas`,
+      tab: 'duvidas',
+    },
+    {
+      index: '04',
+      label: 'Rácios & Simuladores',
+      detail: `3 laboratórios + ${BANKING_STATS.glossaryTerms} termos`,
+      tab: 'glossario',
+    },
+  ];
+
   return (
     <div className="flex-1 overflow-y-auto atlas-paper-grid">
       <div className="max-w-[1120px] mx-auto px-4 sm:px-10 pt-8 sm:pt-14 pb-16 space-y-10 sm:space-y-16">
@@ -330,9 +360,9 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
             </h1>
 
             <p className="text-[14.5px] sm:text-[15.5px] text-[#63625C] leading-[1.65] max-w-xl">
-              O MindAtlas transforma áreas exigentes em mapas visuais, ligações vivas e guias
-              práticos — da arquitetura de tecnologia à alta gastronomia, pensado para compreender
-              de verdade, explorar sem ruído e nunca mais esquecer.
+              O MindAtlas transforma áreas exigentes em mapas visuais, ligações vivas e exploração
+              por níveis — da arquitetura de tecnologia à banca e mercados financeiros, para ver o
+              todo e descer até às dúvidas ao detalhe.
             </p>
           </div>
 
@@ -526,80 +556,67 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
           </div>
         </section>
 
-        {/* 2B. EDITION II — CULINÁRIA & GASTRONOMIA (Editorial Luxury Kitchen Folio) */}
+        {/* 2B. EDITION II — BANCA & MERCADOS FINANCEIROS (Sovereign Emerald Monograph Folio) */}
         <section className="atlas-reveal-2">
           <div
             role="button"
             tabIndex={0}
-            onClick={() => onEnterCulinaryTopic('recipes')}
+            onClick={() => onEnterBankingTopic('panorama')}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                onEnterCulinaryTopic('recipes');
+                onEnterBankingTopic('panorama');
               }
             }}
-            className="group/culinary relative rounded-[26px] bg-[#1A1512] text-[#FAFAF8] border border-black/10 hover:border-[#D4A843]/55 shadow-[0_24px_64px_-20px_rgba(26,21,18,0.34)] hover:shadow-[0_28px_72px_-18px_rgba(26,21,18,0.46)] transition-all duration-300 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4A843]/60"
+            className="group/banking relative rounded-[26px] bg-[#0B1F1A] text-[#F6F3EC] border border-[#0B1F1A] hover:border-[#D4B475]/55 shadow-[0_24px_64px_-20px_rgba(11,31,26,0.42)] hover:shadow-[0_28px_72px_-18px_rgba(11,31,26,0.56)] transition-all duration-300 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#D4B475]/60"
           >
-            {/* Warm Terracotta / Saffron ambient glow */}
+            {/* Sovereign Brass & Emerald ambient light */}
             <div
               className="pointer-events-none absolute -top-24 left-12 w-96 h-64 rounded-full opacity-25 blur-3xl"
               style={{
                 background:
-                  'radial-gradient(circle, rgba(184,74,46,0.65) 0%, rgba(26,21,18,0) 70%)',
+                  'radial-gradient(circle, rgba(212,180,117,0.55) 0%, rgba(11,31,26,0) 70%)',
               }}
             />
 
             <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 p-5 sm:p-10 items-center">
               <div className="lg:col-span-7 space-y-5">
-                <div className="flex items-center gap-3 text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#D4A843]">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#B84A2E]" />
+                <div className="flex items-center gap-3 text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#D4B475]">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#5EEAD4]" />
                   <span>Edição II · Universo Disponível</span>
                 </div>
 
                 <div className="space-y-2">
-                  <h2 className="font-editorial text-3xl sm:text-[42px] leading-[1.08] tracking-[-0.02em] font-normal text-[#FAFAF8]">
-                    Culinária &amp; Gastronomia
-                    <span className="block italic text-[#D9CFC2] text-2xl sm:text-[29px] mt-1">
-                      Sabores, técnicas de chef &amp; a tua cozinha
+                  <h2 className="font-editorial text-3xl sm:text-[42px] leading-[1.08] tracking-[-0.02em] font-normal text-[#F6F3EC]">
+                    Banca &amp; Mercados Financeiros
+                    <span className="block italic text-[#C5D1CC] text-2xl sm:text-[29px] mt-1">
+                      Da visão macro do sistema às dúvidas ao detalhe
                     </span>
                   </h2>
-                  <p className="text-[13.5px] sm:text-[14px] text-[#B3A99E] leading-[1.65] max-w-xl pt-1">
-                    Explora ingredientes pela sua cor e perfil sensorial, domina métodos modernos
-                    (Maillard, Noisette, Reverse Sear, Fumagem), cozinha com temporizador e cria as
-                    tuas próprias receitas ao detalhe.
+                  <p className="text-[13.5px] sm:text-[14px] text-[#9CB5AC] leading-[1.65] max-w-xl pt-1">
+                    Explora por 4 níveis de profundidade: começa nos 6 pilares (BCE, Banca Comercial,
+                    Mercados, Investimento, Pagamentos SEPA/T+1 e Basileia/DORA) e desce até
+                    exemplos numéricos, circuitos reais, simuladores e dúvidas concretas.
                   </p>
                 </div>
 
-                {/* Culinary Color Palette + Tabular Telemetry */}
-                <div className="flex flex-wrap items-center gap-5 pt-3 border-t border-white/[0.08]">
+                {/* Sovereign Tabular Specification Bar */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-3 border-t border-white/[0.08]">
                   {[
-                    { value: CULINARY_INGREDIENTS_DISPLAY, label: 'Ingredientes' },
-                    { value: CULINARY_TECHNIQUES.length, label: 'Técnicas' },
-                    {
-                      value: SIGNATURE_RECIPES.length + culinaryState.userRecipes.length,
-                      label: 'Receitas',
-                    },
-                    { value: culinaryState.userRecipes.length, label: 'As Minhas' },
+                    { value: BANKING_STATS.pillars, label: 'Pilares Macro' },
+                    { value: BANKING_STATS.topics, label: 'Mecanismos' },
+                    { value: BANKING_STATS.questions, label: 'Dúvidas Q&A' },
+                    { value: BANKING_STATS.glossaryTerms, label: 'Rácios & Termos' },
                   ].map((stat) => (
                     <div key={stat.label} className="space-y-0.5">
-                      <div className="font-mono text-lg sm:text-xl font-medium tabular-nums text-[#FAFAF8]">
+                      <div className="font-mono text-lg sm:text-xl font-medium tabular-nums text-[#F6F3EC]">
                         {stat.value}
                       </div>
-                      <div className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#9E9489]">
+                      <div className="text-[10.5px] font-mono uppercase tracking-[0.12em] text-[#8FA89F]">
                         {stat.label}
                       </div>
                     </div>
                   ))}
-                  {/* Natural Ingredient Color Dots */}
-                  <div className="hidden sm:flex items-center gap-1.5 ml-auto">
-                    {['#C83E2B', '#C68B2C', '#2D6A4F', '#7A2033', '#3B6E8C', '#4A2C22'].map((c) => (
-                      <span
-                        key={c}
-                        className="w-3 h-3 rounded-full border border-white/25"
-                        style={{ backgroundColor: c }}
-                      />
-                    ))}
-                  </div>
                 </div>
 
                 <div className="pt-1 flex flex-wrap items-center gap-4">
@@ -607,11 +624,11 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onEnterCulinaryTopic('recipes');
+                      onEnterBankingTopic('panorama');
                     }}
-                    className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#FAFAF8] hover:bg-white text-[#1A1512] text-[13px] font-semibold tracking-[-0.01em] transition-all duration-300 cursor-pointer"
+                    className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#F6F3EC] hover:bg-white text-[#0B1F1A] text-[13px] font-semibold tracking-[-0.01em] transition-all duration-300 cursor-pointer"
                   >
-                    <span>Entrar em Culinária</span>
+                    <span>Entrar em Banca &amp; Mercados</span>
                     <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </button>
 
@@ -619,78 +636,60 @@ export const MindAtlasHomeView: React.FC<MindAtlasHomeViewProps> = ({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onEnterCulinaryTopic('kitchen');
+                      onEnterBankingTopic('duvidas');
                     }}
-                    className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#D4A843] hover:text-[#E6C77E] transition-colors cursor-pointer"
+                    className="group inline-flex items-center gap-1.5 text-[13px] font-medium text-[#D4B475] hover:text-[#E8D2A2] transition-colors cursor-pointer"
                   >
-                    <span>Criar Receita na Minha Cozinha</span>
+                    <span>Abrir Banco de Dúvidas</span>
                     <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEnterBankingTopic('glossario');
+                    }}
+                    className="group inline-flex items-center gap-1.5 text-[12.5px] font-mono text-[#9CB5AC] hover:text-[#F6F3EC] transition-colors cursor-pointer"
+                  >
+                    <span>3 Simuladores</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
                   </button>
                 </div>
               </div>
 
-              {/* Right Column: Bespoke Michelin Editorial Table Photograph */}
-              <div className="lg:col-span-5">
-                <div className="rounded-2xl overflow-hidden border border-white/[0.12] aspect-[16/10] shadow-xl relative">
-                  <img
-                    src="/images/culinary/hero-culinary.jpg"
-                    alt="Culinária & Gastronomia MindAtlas"
-                    className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/culinary:scale-[1.04]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1A1512]/45 via-transparent to-transparent" />
+              {/* Right Column: Bespoke Sovereign Financial Constellation Vector */}
+              <div className="lg:col-span-5 hidden sm:block">
+                <div className="rounded-2xl bg-white/[0.03] border border-white/[0.09] p-3 aspect-[16/10] flex items-center justify-center">
+                  <BankingHomeArtwork activePillarIdx={hoveredBankingPillar} />
                 </div>
               </div>
             </div>
 
-            {/* Bottom 4 Culinary Pillars Strip */}
+            {/* Bottom 4 Banking Pillars Strip */}
             <div
               onClick={(e) => e.stopPropagation()}
               className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-white/[0.08] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]"
             >
-              {(
-                [
-                  {
-                    index: '01',
-                    label: 'Receitas Assinatura',
-                    detail: 'Salgados, churrascos, assados & doces',
-                    tab: 'recipes' as CulinaryTab,
-                  },
-                  {
-                    index: '02',
-                    label: 'Despensa & Sabores',
-                    detail: `${CULINARY_INGREDIENTS_DISPLAY} ingredientes com cores & pares`,
-                    tab: 'pantry' as CulinaryTab,
-                  },
-                  {
-                    index: '03',
-                    label: 'Técnicas & Ciência',
-                    detail: 'Maillard, Noisette, Reverse Sear & mais',
-                    tab: 'techniques' as CulinaryTab,
-                  },
-                  {
-                    index: '04',
-                    label: 'A Minha Cozinha',
-                    detail: 'Cria receitas com temp., tempo & vel.',
-                    tab: 'kitchen' as CulinaryTab,
-                  },
-                ] as const
-              ).map((p) => (
+              {bankingPillars.map((p, idx) => (
                 <button
                   key={p.tab}
                   type="button"
-                  onClick={() => onEnterCulinaryTopic(p.tab)}
+                  onMouseEnter={() => setHoveredBankingPillar(idx)}
+                  onMouseLeave={() => setHoveredBankingPillar(null)}
+                  onClick={() => onEnterBankingTopic(p.tab)}
                   className="group text-left px-6 py-5 hover:bg-white/[0.04] transition-colors duration-300 cursor-pointer flex items-start justify-between gap-3"
                 >
                   <div className="space-y-1">
-                    <div className="font-mono text-[10px] tracking-[0.18em] text-[#D4A843]/85">
+                    <div className="font-mono text-[10px] tracking-[0.18em] text-[#D4B475]/85">
                       {p.index}
                     </div>
-                    <div className="text-[13.5px] font-medium text-[#FAFAF8] group-hover:translate-x-0.5 transition-transform duration-300">
+                    <div className="text-[13.5px] font-medium text-[#F6F3EC] group-hover:translate-x-0.5 transition-transform duration-300">
                       {p.label}
                     </div>
-                    <div className="text-[11.5px] text-[#9E9489]">{p.detail}</div>
+                    <div className="text-[11.5px] text-[#8FA89F]">{p.detail}</div>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 text-white/25 group-hover:text-[#D4A843] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0 mt-1" />
+                  <ArrowUpRight className="w-4 h-4 text-white/25 group-hover:text-[#D4B475] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 shrink-0 mt-1" />
                 </button>
               ))}
             </div>

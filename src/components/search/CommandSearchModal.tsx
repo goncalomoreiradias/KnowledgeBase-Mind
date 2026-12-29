@@ -1,7 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BookA, Briefcase, GitFork, Search, Tag, X } from 'lucide-react';
+import {
+  ArrowRight,
+  BookA,
+  Briefcase,
+  GitFork,
+  HelpCircle,
+  Landmark,
+  Search,
+  Tag,
+  X,
+} from 'lucide-react';
 import { ACRONYMS, knowledgeGraph, USE_CASES } from '../../data';
+import { searchBankingKnowledge } from '../../data/banking';
 import { normalizeText } from '../../engine/graphEngine';
+import type { BankingPillarId } from '../../types/banking';
 import type { Concept, UseCase } from '../../types/schema';
 import { ConceptIcon } from '../icons/ConceptIcon';
 
@@ -12,6 +24,8 @@ interface CommandSearchModalProps {
   onSelectConceptDeepDive: (concept: Concept) => void;
   onSearchQueryInMindMap: (query: string) => void;
   onSelectUseCase: (useCase: UseCase) => void;
+  onSelectBankingTopic: (pillarId: BankingPillarId, topicId: string, questionId?: string) => void;
+  onSelectBankingGlossary: (termQuery: string) => void;
 }
 
 export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
@@ -21,6 +35,8 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
   onSelectConceptDeepDive,
   onSearchQueryInMindMap,
   onSelectUseCase,
+  onSelectBankingTopic,
+  onSelectBankingGlossary,
 }) => {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -45,6 +61,8 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
     () => knowledgeGraph.search(query, {}, USE_CASES),
     [query]
   );
+
+  const bankingHits = useMemo(() => searchBankingKnowledge(query), [query]);
 
   const matchedAcronyms = useMemo(() => {
     const q = normalizeText(query);
@@ -78,7 +96,7 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
                 onClose();
               }
             }}
-            placeholder='Pesquisar conceitos, siglas ou serviços Cloud (ex: "GKE", "AKS", "Bases de dados", "ODL", "Model Armor")...'
+            placeholder='Pesquisar IT ou Banca & Mercados (ex: "Euribor", "CET1", "Obrigações", "GKE", "SEPA", "ODL")...'
             className="flex-1 text-sm text-[#111110] placeholder:text-[#9A9890] outline-none bg-transparent"
           />
           <button
@@ -103,11 +121,99 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
               <div className="flex items-center gap-2.5">
                 <GitFork className="w-4 h-4 text-[#C9A86A]" />
                 <span className="text-xs font-medium">
-                  Gerar Mind-Map Relacional para "{query.trim()}" ({results.items.length} resultados)
+                  Gerar Mind-Map Relacional IT para "{query.trim()}" ({results.items.length} resultados)
                 </span>
               </div>
               <ArrowRight className="w-4 h-4 text-[#C9A86A]" />
             </button>
+          )}
+
+          {/* Banking & Financial Markets Results (Topics, Deep Questions & Glossary) */}
+          {(bankingHits.topics.length > 0 ||
+            bankingHits.questions.length > 0 ||
+            bankingHits.glossary.length > 0) && (
+            <div className="space-y-2">
+              <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#0F4C3A] px-2 flex items-center gap-1.5">
+                <Landmark className="w-3.5 h-3.5 text-[#B8924A]" /> Banca &amp; Mercados Financeiros
+              </div>
+              <div className="space-y-1">
+                {bankingHits.topics.slice(0, 4).map(({ pillar, topic }) => (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectBankingTopic(pillar.id, topic.id);
+                      onClose();
+                    }}
+                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F6F3EC] border border-transparent hover:border-[#0F4C3A]/20 text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="font-mono text-[10.5px] font-bold px-2 py-1 rounded-lg bg-[#0B1F1A] text-[#D4B475] shrink-0">
+                        {topic.code}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-[#10201B] truncate">
+                          {topic.title}
+                        </div>
+                        <div className="text-[11px] text-[#4C5B55] truncate">
+                          {pillar.roman}. {pillar.shortName} · {topic.subtitle}
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#0F4C3A] shrink-0" />
+                  </button>
+                ))}
+
+                {bankingHits.questions.slice(0, 3).map(({ pillar, topic, question }) => (
+                  <button
+                    key={question.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectBankingTopic(pillar.id, topic.id, question.id);
+                      onClose();
+                    }}
+                    className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#FAF5EC] border border-transparent hover:border-[#B8924A]/30 text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-7 h-7 rounded-lg bg-[#0F4C3A]/10 text-[#0F4C3A] flex items-center justify-center shrink-0">
+                        <HelpCircle className="w-3.5 h-3.5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-[#10201B] truncate">
+                          {question.question}
+                        </div>
+                        <div className="text-[11px] text-[#4C5B55] truncate">
+                          Dúvida ao detalhe · {pillar.shortName}
+                        </div>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#B8924A] shrink-0" />
+                  </button>
+                ))}
+
+                {bankingHits.glossary.slice(0, 3).map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectBankingGlossary(g.term.split(' ')[0]);
+                      onClose();
+                    }}
+                    className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl hover:bg-[#F6F3EC] text-left transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#0F4C3A]/10 text-[#0F4C3A] shrink-0">
+                        {g.term}
+                      </span>
+                      <span className="text-[11px] text-[#4C5B55] truncate">
+                        {g.quickDefinition}
+                      </span>
+                    </div>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#0F4C3A] shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
 
           {/* Matched Acronyms (GKE, AKS, S3, RTO, CDP, etc.) */}

@@ -5,7 +5,7 @@ export interface KnowledgeUniverse {
   name: string;
   shortName: string;
   tagline: string;
-  status: 'active' | 'coming_soon';
+  status: 'active' | 'draft' | 'coming_soon';
   accentColor: string;
   conceptCountLabel?: string;
 }
