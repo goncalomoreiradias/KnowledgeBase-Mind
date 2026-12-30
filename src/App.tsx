@@ -85,10 +85,21 @@ const RealWorldExamplesModal = lazy(() =>
 type AppScreen = 'home' | 'topic';
 type ActiveUniverseId = 'it-tech' | 'banking-finance';
 type AppTab = TopicDestinationTab;
-type ITRoleTrack = 'all' | 'real-cases' | 'starter' | 'swe' | 'sre' | 'data-ai' | 'architect';
+type ITRoleTrack = 'all' | 'kits' | 'real-cases' | 'starter' | 'swe' | 'sre' | 'data-ai' | 'architect';
 
 const IT_ROLE_TRACKS: { id: ITRoleTrack; label: string; submapIds?: string[] }[] = [
   { id: 'all', label: 'Todos' },
+  {
+    id: 'kits',
+    label: 'Kits por Perfil',
+    submapIds: [
+      'sa-acronyms-core',
+      'kit-software-backend-engineer',
+      'kit-cloud-sre-platform',
+      'kit-security-crypto-architect',
+      'kit-data-ai-architect',
+    ],
+  },
   {
     id: 'real-cases',
     label: 'Casos Reais',
@@ -103,28 +114,32 @@ const IT_ROLE_TRACKS: { id: ITRoleTrack; label: string; submapIds?: string[] }[]
   {
     id: 'starter',
     label: 'Início / PM',
-    submapIds: ['macro-it', 'silicon-to-cloud', 'packet-journey', 'cryptography-applied', 'build-ship-app', 'databases-tree', 'enterprise-business-apps'],
+    submapIds: ['macro-it', 'sa-acronyms-core', 'silicon-to-cloud', 'packet-journey', 'cryptography-applied', 'build-ship-app', 'databases-tree', 'enterprise-business-apps'],
   },
   {
     id: 'swe',
     label: 'Software Eng',
-    submapIds: ['software-architecture-deep', 'cryptography-applied', 'production-internals-db-os', 'distributed-systems-internals', 'databases-tree', 'eip-integration', 'build-ship-app'],
+    submapIds: ['kit-software-backend-engineer', 'software-architecture-deep', 'cryptography-applied', 'production-internals-db-os', 'distributed-systems-internals', 'databases-tree', 'eip-integration', 'build-ship-app'],
   },
   {
     id: 'sre',
     label: 'Cloud & SRE',
-    submapIds: ['sre-resilience-finops', 'cryptography-applied', 'production-internals-db-os', 'cloud-onprem', 'devops-platform', 'cybersecurity-ai', 'networking-protocols'],
+    submapIds: ['kit-cloud-sre-platform', 'kit-security-crypto-architect', 'sre-resilience-finops', 'cryptography-applied', 'production-internals-db-os', 'cloud-onprem', 'devops-platform', 'cybersecurity-ai', 'networking-protocols'],
   },
   {
     id: 'data-ai',
     label: 'Dados & IA',
-    submapIds: ['data-odl-adl-edl', 'databases-tree', 'ai-ecosystem', 'ai-production-engineering'],
+    submapIds: ['kit-data-ai-architect', 'data-odl-adl-edl', 'databases-tree', 'ai-ecosystem', 'ai-production-engineering'],
   },
   {
     id: 'architect',
     label: 'Architect / Staff',
     submapIds: [
       'sa-acronyms-core',
+      'kit-security-crypto-architect',
+      'kit-data-ai-architect',
+      'kit-cloud-sre-platform',
+      'kit-software-backend-engineer',
       'cryptography-applied',
       'distributed-systems-internals',
       'eip-integration',

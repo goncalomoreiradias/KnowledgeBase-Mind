@@ -163,7 +163,7 @@ export const REAL_WORLD_EXAMPLES_PART_B: RealWorldMapExample[] = [
 
   {
     id: 'ex-spotify-idp-golden-paths',
-    submapIds: ['devops-platform', 'build-ship-app', 'software-architecture-deep', 'production-internals-db-os'],
+    submapIds: ['devops-platform', 'kit-cloud-sre-platform', 'sa-acronyms-core', 'build-ship-app', 'software-architecture-deep', 'production-internals-db-os'],
     title: 'Platform Engineering: Backstage IDP, Golden Paths & GitOps em 15 Minutos (Spotify / ING)',
     shortTitle: 'Platform Eng · Backstage & Golden Paths (Spotify)',
     organization: 'Spotify Backstage & Grandes Grupos Regulados (ING / BBVA)',
@@ -304,7 +304,7 @@ name: billing-api · owner: squad-energia · profile: dora-strict`,
 
   {
     id: 'ex-sovereign-rag-acl-eu',
-    submapIds: ['ai-production-engineering', 'ai-ecosystem', 'cybersecurity-ai'],
+    submapIds: ['ai-production-engineering', 'kit-data-ai-architect', 'kit-security-crypto-architect', 'ai-ecosystem', 'cybersecurity-ai'],
     title: 'IA Soberana na Europa: RAG Híbrido com ACLs Documentais, AI Gateway & Model Armor',
     shortTitle: 'IA Soberana · RAG com ACLs & Guardrails',
     organization: 'Banca, Jurídico & Setor Público Europeu (EU AI Act)',
@@ -721,7 +721,7 @@ name: billing-api · owner: squad-energia · profile: dora-strict`,
 
   {
     id: 'ex-crypto-e2e-app-to-hsm',
-    submapIds: ['cryptography-applied', 'cybersecurity-ai', 'networking-protocols'],
+    submapIds: ['cryptography-applied', 'kit-security-crypto-architect', 'cybersecurity-ai', 'networking-protocols'],
     title: 'Criptografia de Ponta-a-Ponta: Do Clique na App (Passkey + TLS 1.3 PQC) ao Disco Cifrado no HSM',
     shortTitle: 'Criptografia · App + TLS 1.3 + HSM (E2E)',
     organization: 'Padrão Global Web/Mobile/Cloud · ex: Cloudflare, Apple Passkeys, Bancos & Cloud KMS',
