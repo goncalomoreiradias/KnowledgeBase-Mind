@@ -310,9 +310,9 @@ export const RealWorldExamplesModal: React.FC<RealWorldExamplesModalProps> = ({
                 <div className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#C9A86A] mb-1.5">
                   Porque Funciona Assim (Fluxo &amp; Ramos)
                 </div>
-                <p className="text-xs text-[#EDEBE4] leading-relaxed">
-                  {activeExample.architecturalHighlight}
-                </p>
+                <div className="text-xs text-[#EDEBE4] leading-relaxed">
+                  <RichText text={activeExample.architecturalHighlight} inverted />
+                </div>
               </div>
               <div className="mt-3 pt-2 border-t border-white/10 text-[10.5px] font-mono text-[#A8A69E]">
                 Clica em qualquer bloco ou seta abaixo para inspecionar os dados exatos.

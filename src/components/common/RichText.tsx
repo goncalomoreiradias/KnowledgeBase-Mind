@@ -14,6 +14,28 @@ interface RichTextProps {
  * - `inline code`
  * - multi-line paragraphs & bullet lines (• ...)
  */
+function renderCodeTokens(segment: string, keyPrefix: string, inverted: boolean): React.ReactNode[] {
+  const codeRegex = /(`[^`]+`)/g;
+  return segment.split(codeRegex).map((sub, i) => {
+    const key = `${keyPrefix}-c-${i}`;
+    if (sub.startsWith('`') && sub.endsWith('`') && sub.length > 2) {
+      return (
+        <code
+          key={key}
+          className={
+            inverted
+              ? 'font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-white/12 text-[#FAFAF8] border border-white/20'
+              : 'font-mono text-[0.9em] px-1.5 py-0.5 rounded bg-black/[0.05] text-[#111110] border border-black/[0.08]'
+          }
+        >
+          {sub.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={key}>{sub}</React.Fragment>;
+  });
+}
+
 function renderInlineTokens(
   line: string,
   keyPrefix: string,
@@ -30,7 +52,7 @@ function renderInlineTokens(
           key={key}
           className={inverted ? 'font-semibold text-white' : 'font-semibold text-current'}
         >
-          {part.slice(2, -2)}
+          {renderCodeTokens(part.slice(2, -2), key, inverted)}
         </strong>
       );
     }

@@ -103,17 +103,17 @@ const IT_ROLE_TRACKS: { id: ITRoleTrack; label: string; submapIds?: string[] }[]
   {
     id: 'starter',
     label: 'Início / PM',
-    submapIds: ['macro-it', 'silicon-to-cloud', 'packet-journey', 'build-ship-app', 'databases-tree', 'enterprise-business-apps'],
+    submapIds: ['macro-it', 'silicon-to-cloud', 'packet-journey', 'cryptography-applied', 'build-ship-app', 'databases-tree', 'enterprise-business-apps'],
   },
   {
     id: 'swe',
     label: 'Software Eng',
-    submapIds: ['software-architecture-deep', 'production-internals-db-os', 'distributed-systems-internals', 'databases-tree', 'eip-integration', 'build-ship-app'],
+    submapIds: ['software-architecture-deep', 'cryptography-applied', 'production-internals-db-os', 'distributed-systems-internals', 'databases-tree', 'eip-integration', 'build-ship-app'],
   },
   {
     id: 'sre',
     label: 'Cloud & SRE',
-    submapIds: ['sre-resilience-finops', 'production-internals-db-os', 'cloud-onprem', 'devops-platform', 'cybersecurity-ai', 'networking-protocols'],
+    submapIds: ['sre-resilience-finops', 'cryptography-applied', 'production-internals-db-os', 'cloud-onprem', 'devops-platform', 'cybersecurity-ai', 'networking-protocols'],
   },
   {
     id: 'data-ai',
@@ -125,6 +125,7 @@ const IT_ROLE_TRACKS: { id: ITRoleTrack; label: string; submapIds?: string[] }[]
     label: 'Architect / Staff',
     submapIds: [
       'sa-acronyms-core',
+      'cryptography-applied',
       'distributed-systems-internals',
       'eip-integration',
       'sre-resilience-finops',

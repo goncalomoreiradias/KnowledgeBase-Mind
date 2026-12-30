@@ -982,5 +982,256 @@ spec:
       'A melhor métrica de uma IDP não é o número de ferramentas instaladas — é a **redução real do tempo do primeiro PR até produção** e a taxa de adoção voluntária pelas equipas.',
     ],
   },
+
+  // --- 6 Applied Cryptography Wire-Level X-Rays ---
+  'crypto-symmetric-aead': {
+    conceptId: 'crypto-symmetric-aead',
+    headline: 'Anatomia de um Bloco AES-256-GCM: Nonce único (12 B) + AAD + Ciphertext + Auth Tag (16 B)',
+    realScenario:
+      'Precisas de cifrar o IBAN de um cliente na base de dados garantindo que ninguém lê o valor nem consegue copiar o campo cifrado de um utilizador para outro.',
+    concreteStack: 'AES-256-GCM (AES-NI) · CSPRNG Nonce 96-bit · AAD Context Binding · 128-bit Tag',
+    recommendedSubmapId: 'cryptography-applied',
+    stages: [
+      {
+        step: 1,
+        title: 'Geração de Nonce Único + Vínculo de Contexto (AAD)',
+        where: 'Biblioteca Criptográfica (OpenSSL / Node / Go)',
+        icon: 'lock',
+        summary:
+          'Gera-se um Nonce aleatório de 12 bytes e vincula-se `user_id` como AAD (não cifrado, mas protegido pela Auth Tag).',
+        artifactLabel: 'Chamada AEAD AES-256-GCM com AAD',
+        artifactCode: `nonce = randomBytes(12)  // NUNCA reutilizar com a mesma chave!
+aad   = "tenant:pt01|user:49102|col:iban"
+{ ciphertext, authTag } = AES_256_GCM.encrypt(dek, nonce, "PT500002...", aad)`,
+        latencyOrMetric: '< 5 µs (AES-NI)',
+      },
+      {
+        step: 2,
+        title: 'Envelope Armazenado & Verificação Fail-Fast na Leitura',
+        where: 'Base de Dados / Storage',
+        icon: 'shield',
+        summary:
+          'Guarda-se `alg + kid + nonce + ciphertext + authTag`. Se 1 bit mudar (ou se colarem o valor noutro `user_id`), `decrypt()` lança erro imediato.',
+        artifactLabel: 'Formato versionado (Crypto-Agile)',
+        artifactCode: `{ "alg": "A256GCM", "kid": "dek-2026-q4",
+  "iv": "9f1a82c4...", "ct": "77e1b0...", "tag": "4c90a1..." }
+// Se alguém copiar para user:99999 -> ERROR: Unsupported state / Tag mismatch!`,
+        latencyOrMetric: 'Confidencialidade + Integridade',
+      },
+    ],
+    directorInsights: [
+      'Nunca uses `AES-ECB`, nunca guardes um IV estático no código e vincula sempre o `tenant_id/record_id` no campo AAD para impedir troca de registos cifrados na BD.',
+    ],
+  },
+
+  'crypto-asymmetric-rsa-ecc': {
+    conceptId: 'crypto-asymmetric-rsa-ecc',
+    headline: 'RSA-3072 vs. Curvas Elípticas (ECC 256-bit): porque 32 bytes de ECC batem 384 bytes de RSA',
+    realScenario:
+      'Vais emitir certificados TLS e chaves SSH/Passkey para 5 milhões de dispositivos móveis e servidores. Porque escolher Curve25519 / P-256 em vez de RSA clássico?',
+    concreteStack: 'Curve25519 (X25519 / Ed25519) · NIST P-256 · Encriptação Híbrida (ECC + AES-GCM)',
+    recommendedSubmapId: 'cryptography-applied',
+    stages: [
+      {
+        step: 1,
+        title: 'Comparação Real de Chaves & Custo Computacional',
+        where: 'Geração de Par Assimétrico (d, Q = d·G)',
+        icon: 'key',
+        summary:
+          'Para a mesma força criptográfica de 128 bits, ECC usa uma chave pública de apenas 32 bytes (vs. 384 bytes no RSA-3072) e assina ~10× mais depressa.',
+        artifactLabel: 'Benchmark real em servidor moderno',
+        artifactCode: `RSA-3072 : PubKey = 384 bytes | Assinatura = 384 bytes | ~4.2 ms/sign
+Ed25519  : PubKey =  32 bytes | Assinatura =  64 bytes | ~0.04 ms/sign (100x mais rápido!)
+P-256    : PubKey =  64 bytes | Assinatura =  64 bytes | Padrão FIPS / Passkeys`,
+        latencyOrMetric: '12× menor · 10–100× rápido',
+      },
+      {
+        step: 2,
+        title: 'Encriptação Híbrida (Como Funciona na Vida Real)',
+        where: 'Emissor → Recetor',
+        icon: 'arrow-left-right',
+        summary:
+          'Nunca cifres ficheiros grandes com RSA/ECC: usa a chave pública do recetor apenas para derivar/embrulhar uma chave AES de 32 bytes, que cifra o ficheiro inteiro.',
+        artifactLabel: 'Fluxo Híbrido (HPKE / X25519 + AES-GCM)',
+        artifactCode: `1. eph_priv, eph_pub = X25519.generateKeyPair()
+2. shared = X25519(eph_priv, recipient_pub) -> aesKey = HKDF(shared)
+3. ct, tag = AES_256_GCM.encrypt(aesKey, nonce, payload_100MB)
+4. Enviar: { eph_pub (32 B), nonce (12 B), ct (100 MB), tag (16 B) }`,
+        latencyOrMetric: 'Velocidade AES + Segurança ECC',
+      },
+    ],
+    directorInsights: [
+      'A resposta de ouro em entrevistas e RFCs: "Assimétrica (ECC) para identidade e troca de chave; Simétrica (AES-GCM/ChaCha20) para os dados reais."',
+    ],
+  },
+
+  'crypto-hashing-hmac-kdf': {
+    conceptId: 'crypto-hashing-hmac-kdf',
+    headline: 'Anatomia de um Hash Argon2id com Salt vs. Verificação HMAC em Tempo Constante',
+    realScenario:
+      'Como guardar passwords de clientes de forma imune a GPUs e como validar Webhooks bancários sem vulnerabilidade de timing?',
+    concreteStack: 'Argon2id (Memory-Hard KDF) · 128-bit Salt · HMAC-SHA256 · timingSafeEqual',
+    recommendedSubmapId: 'cryptography-applied',
+    stages: [
+      {
+        step: 1,
+        title: 'Armazenamento Seguro de Password (Argon2id + Salt)',
+        where: 'Auth Service → Tabela users (BD)',
+        icon: 'fingerprint',
+        summary:
+          'A string guardada na BD inclui o algoritmo, memória (64 MB), iterações, o salt único em Base64 e o hash derivado — nunca a password original.',
+        artifactLabel: 'String PHC real guardada na BD',
+        artifactCode: `$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$9f82a1e4c7...
+  │        │    │       │ │   └─ Salt único (16 B)
+  │        │    │       │ └─ 4 threads paralelas
+  │        │    │       └─ 3 iterações
+  │        │    └─ 64 MB RAM obrigatórios (trava GPUs!)
+  └─ Algoritmo memory-hard resistente a side-channel`,
+        latencyOrMetric: '~180 ms/login',
+      },
+      {
+        step: 2,
+        title: 'Verificação HMAC Anti-Timing em Webhooks',
+        where: 'API Ingress / Webhook Handler',
+        icon: 'shield',
+        summary:
+          'Recalcula o HMAC sobre `timestamp + "." + rawBody` e compara com `timingSafeEqual` (nunca `===`).',
+        artifactLabel: 'Validação correta sem Timing Side-Channel',
+        artifactCode: `expected = HMAC_SHA256(webhookSecret, ts + "." + rawBody)
+// NUNCA usar (expected === headerSig)! Usar tempo constante:
+if (!crypto.timingSafeEqual(expected, headerSig)) return 401`,
+        latencyOrMetric: 'Imune a timing attacks',
+      },
+    ],
+    directorInsights: [
+      'Se alguém na tua equipa propuser guardar passwords com `SHA-256(password + salt)`, bloqueia no code review: SHA-256 é demasiado rápido — exige **Argon2id** (ou `bcrypt`).',
+    ],
+  },
+
+  'crypto-key-exchange-pfs': {
+    conceptId: 'crypto-key-exchange-pfs',
+    headline: 'Handshake TLS 1.3 (1-RTT) com ECDHE X25519: como nasce o Perfect Forward Secrecy',
+    realScenario:
+      'O que acontece exatamente nos primeiros 30 ms quando o browser liga ao banco por HTTPS e porque o tráfego gravado hoje continua seguro mesmo se o certificado vazar em 2029?',
+    concreteStack: 'TLS 1.3 (RFC 8446) · ECDHE X25519 · HKDF-Expand · Ephemeral RAM Zeroize',
+    recommendedSubmapId: 'cryptography-applied',
+    stages: [
+      {
+        step: 1,
+        title: 'ClientHello & ServerHello: Troca de Chaves Efémeras (1-RTT)',
+        where: 'Browser ↔ Edge / Load Balancer',
+        icon: 'arrow-left-right',
+        summary:
+          'Cada lado envia a sua chave pública efémera (`A = a·G`, `B = b·G`) válida apenas para esta ligação; o servidor assina o handshake com o certificado para provar identidade.',
+        artifactLabel: 'Troca ECDHE no fio (TLS 1.3)',
+        artifactCode: `Client -> Server: ClientHello + key_share(X25519: A = a·G)
+Server -> Client: ServerHello + key_share(X25519: B = b·G)
+                  + Certificate(banco.pt) + CertificateVerify(Sign_priv)`,
+        latencyOrMetric: '1 RTT (~25 ms)',
+      },
+      {
+        step: 2,
+        title: 'Segredo Partilhado & Destruição de Chaves (PFS)',
+        where: 'Memória RAM de ambos os lados',
+        icon: 'lock',
+        summary:
+          'Ambos calculam `S = a·b·G`, derivam chaves `AES-256-GCM` via HKDF e apagam `a`, `b` e `S` da RAM ao fechar a sessão.',
+        artifactLabel: 'Derivação HKDF + Zeroize',
+        artifactCode: `S = X25519(a, B) === X25519(b, A)   // nunca passou na rede!
+trafficKeys = HKDF_Expand(S, "tls13 app traffic")
+// Ao terminar sessão: zeroize(a, b, S) -> Forward Secrecy garantido!`,
+        latencyOrMetric: 'Passado indecifrável',
+      },
+    ],
+    directorInsights: [
+      'Confirma nos teus Load Balancers que `TLS_RSA_*` (sem `ECDHE`) está desativado e não atives `0-RTT Early Data` em endpoints `POST` financeiros (risco de replay).',
+    ],
+  },
+
+  'crypto-digital-signatures-jwt': {
+    conceptId: 'crypto-digital-signatures-jwt',
+    headline: 'Como um JWT Assinado (ES256/EdDSA) é Validado em <0,3 ms e o Bug Fatal do `alg: none`',
+    realScenario:
+      'O Identity Provider emite um token para a App Mobile. Como valida o API Gateway a autenticidade sem perguntar ao IdP em cada pedido — e quais os bugs mais perigosos?',
+    concreteStack: 'JWS (ES256 / Ed25519) · JWKS `kid` Rotation · Strict Algorithm Allowlist',
+    recommendedSubmapId: 'cryptography-applied',
+    stages: [
+      {
+        step: 1,
+        title: 'Assinatura com Chave Privada (Apenas no IdP)',
+        where: 'Identity Provider (HSM / KMS)',
+        icon: 'key',
+        summary:
+          'O IdP assina `Base64(header) + "." + Base64(payload)` com a chave privada `kid="key-2026-12"`. O payload fica legível (Base64), mas inviolável.',
+        artifactLabel: 'Estrutura de um JWS (3 partes)',
+        artifactCode: `HEADER : {"alg":"ES256","typ":"JWT","kid":"key-2026-12"}
+PAYLOAD: {"sub":"usr_491","scope":"pay:write","exp":1767115800}
+SIG    : ECDSA_P256_Sign(privKey, SHA256(header + "." + payload))`,
+        latencyOrMetric: '64 bytes (ES256/Ed25519)',
+      },
+      {
+        step: 2,
+        title: 'Verificação Stateless Local + Defesa contra Algorithm Confusion',
+        where: 'API Gateway / Microserviço',
+        icon: 'check-circle',
+        summary:
+          'O serviço busca a chave pública pelo `kid` na cache JWKS, exige `alg === "ES256"` (allowlist rígida) e verifica a assinatura localmente.',
+        artifactLabel: 'Verificação segura em produção',
+        artifactCode: `pubKey = jwksCache.get(header.kid)
+jwt.verify(token, pubKey, {
+  algorithms: ["ES256"],  // bloqueia "alg":"none" e confusão HS256!
+  issuer: "https://auth.empresa.pt", audience: "payments-api"
+})`,
+        latencyOrMetric: '< 0,3 ms · 0 chamadas rede',
+      },
+    ],
+    directorInsights: [
+      'Regra universal de segurança JWT: **nunca confies no campo `alg` que vem dentro do token** — impõe sempre `algorithms: ["ES256"]` (ou `EdDSA`/`RS256`) no lado do servidor.',
+    ],
+  },
+
+  'crypto-envelope-hsm-pqc': {
+    conceptId: 'crypto-envelope-hsm-pqc',
+    headline: 'Envelope Encryption (DEK + KEK no HSM) & Handshake Híbrido Pós-Quântico (ML-KEM-768)',
+    realScenario:
+      'Como cifrar 50 TB na Cloud com chave própria do cliente (BYOK), rotação instantânea e proteção contra "Harvest Now, Decrypt Later"?',
+    concreteStack: 'DEK (AES-256-GCM Local) · KEK (KMS/HSM FIPS 140-3) · Hybrid X25519MLKEM768',
+    recommendedSubmapId: 'cryptography-applied',
+    stages: [
+      {
+        step: 1,
+        title: 'Envelope Encryption: KMS Gera & Embrulha a DEK',
+        where: 'App / Storage ↔ Cloud KMS / HSM',
+        icon: 'lock',
+        summary:
+          'A KEK nunca sai do HSM; o KMS gera uma DEK de 32 bytes e devolve-a em claro (para cifrar em RAM) e cifrada (para guardar junto ao ficheiro).',
+        artifactLabel: 'Fluxo Envelope Encryption (DEK / KEK)',
+        artifactCode: `1. KMS.GenerateDataKey(KEK_id="arn:kms:byok-pt")
+   --> { DEK_plain (32 B), DEK_encrypted (wrapped by HSM) }
+2. ciphertext = AES_256_GCM.encrypt(DEK_plain, nonce, file_500MB)
+3. zeroize(DEK_plain)  // apaga da RAM imediatamente!
+4. Guardar no S3/BD: { ciphertext, DEK_encrypted, KEK_id }`,
+        latencyOrMetric: 'Zero dados enviados ao KMS',
+      },
+      {
+        step: 2,
+        title: 'Proteção Pós-Quântica Híbrida já Ativa em TLS 1.3',
+        where: 'Gateway Edge / CDN (Chrome / Cloudflare)',
+        icon: 'shield-alert',
+        summary:
+          'Combina `X25519` (ECC clássico) com `ML-KEM-768` (retículos pós-quânticos NIST FIPS 203) no mesmo handshake 1-RTT.',
+        artifactLabel: 'Negociação TLS Híbrida Pós-Quântica',
+        artifactCode: `TLS 1.3 Supported Group: X25519MLKEM768 (0x11ec)
+  Classical Secret (X25519)    : 32 bytes
+  Post-Quantum Secret (ML-KEM) : 32 bytes (encapsulado em 1088 B)
+  SessionKey = HKDF(Classical || PostQuantum) // seguro se 1 falhar!`,
+        latencyOrMetric: 'Imune a "Harvest Now"',
+      },
+    ],
+    directorInsights: [
+      'Não chames `KMS.Decrypt()` em cada pedido HTTP (vai dar HTTP 429 e fatura enorme) — usa **Data Key Caching** em RAM com TTL curto e rotação automática de DEKs.',
+    ],
+  },
 };
+
 

@@ -718,4 +718,147 @@ name: billing-api · owner: squad-energia · profile: dora-strict`,
       },
     ],
   },
+
+  {
+    id: 'ex-crypto-e2e-app-to-hsm',
+    submapIds: ['cryptography-applied', 'cybersecurity-ai', 'networking-protocols'],
+    title: 'Criptografia de Ponta-a-Ponta: Do Clique na App (Passkey + TLS 1.3 PQC) ao Disco Cifrado no HSM',
+    shortTitle: 'Criptografia · App + TLS 1.3 + HSM (E2E)',
+    organization: 'Padrão Global Web/Mobile/Cloud · ex: Cloudflare, Apple Passkeys, Bancos & Cloud KMS',
+    sector: 'Transversal (Todos os Setores)',
+    visibility: 'public',
+    publicReferences: [
+      {
+        label: 'RFC 8446 (TLS 1.3), NIST FIPS 203 (ML-KEM) & FIDO2 WebAuthn',
+        detail:
+          'Mostra como criptografia assimétrica (ECC), troca de chaves efémera (ECDHE/PQC), simétrica AEAD (AES-GCM), assinaturas (ES256/Ed25519), hashing (Argon2id/HMAC) e Envelope Encryption (DEK/KEK) colaboram num único pedido real.',
+      },
+    ],
+    problemStatement:
+      'Como é que um simples clique numa app móvel ou browser consegue simultaneamente provar a identidade do utilizador sem password, viajar numa Wi-Fi pública imune a escuta futura e ficar gravado em disco sem que sequer o operador da Cloud consiga ler os dados?',
+    businessOutcome:
+      'Confidencialidade + Integridade + Autenticidade + Forward Secrecy + Soberania de Chaves num único fluxo de ~35 ms ponta-a-ponta.',
+    architecturalHighlight:
+      'Cada família criptográfica faz o trabalho certo: **Curvas Elípticas (`P-256`/`X25519`)** na identidade e troca de chaves (PFS + Pós-Quântica), **Simétrica AEAD (`AES-256-GCM`)** para velocidade no túnel e em disco, **Assinatura (`ES256`)** para autorizar APIs sem rede, e **Envelope (`DEK+KEK` no HSM)** para gerir petabytes.',
+    columnLabels: [
+      '01 · Identidade no Dispositivo',
+      '02 · Túnel TLS 1.3 (PFS + PQC)',
+      '03 · API & Verificação',
+      '04 · Disco Cifrado & Webhooks',
+    ],
+    nodes: [
+      {
+        id: 'cr-device',
+        title: 'App / Browser + Passkey (ECC)',
+        subtitle: 'Chave Privada P-256 no Silício',
+        column: 0,
+        role: 'source',
+        vendorId: 'apple',
+        icon: 'fingerprint',
+        techStack: 'Secure Enclave / FIDO2 · ECC P-256',
+        whatItDoes:
+          'Assina o desafio de login com a chave privada ECC guardada no chip seguro do telemóvel (ou valida password no servidor via `Argon2id + Salt`).',
+        samplePayload: `Passkey Assertion: ECDSA_P256_Sign(secureEnclavePriv, challenge)
+-> Zero password enviada pela rede! Imune a phishing.`,
+        linkedConceptId: 'crypto-asymmetric-rsa-ecc',
+      },
+      {
+        id: 'cr-tls',
+        title: 'Edge TLS 1.3 (ECDHE + ML-KEM)',
+        subtitle: '1-RTT · Forward Secrecy + PQC',
+        column: 1,
+        role: 'security',
+        vendorId: 'cloudflare',
+        icon: 'arrow-left-right',
+        techStack: 'X25519 + ML-KEM-768 → AES-256-GCM',
+        whatItDoes:
+          'Combina chave efémera `X25519` + pós-quântica `ML-KEM-768`, valida o certificado PKI do servidor e cifra todo o tráfego HTTPS em `AES-256-GCM`.',
+        samplePayload: `Group: X25519MLKEM768 · Cipher: TLS_AES_256_GCM_SHA384
+Session keys zeroized on close (Perfect Forward Secrecy)`,
+        linkedConceptId: 'crypto-key-exchange-pfs',
+      },
+      {
+        id: 'cr-jwt',
+        title: 'API Gateway (JWT ES256 / Ed25519)',
+        subtitle: 'Verificação Stateless <0,3 ms',
+        column: 2,
+        role: 'compute',
+        vendorId: 'apigee',
+        icon: 'check-circle',
+        techStack: 'JWKS Public Key Cache · Allowlist ES256',
+        whatItDoes:
+          'Valida a assinatura digital do token com a chave pública do IdP em <0,3 ms sem chamadas de rede e rejeita qualquer `alg: none`.',
+        samplePayload: `verify(jwt, jwks["kid-2026"], { algorithms: ["ES256"] }) -> OK (0.2 ms)`,
+        linkedConceptId: 'crypto-digital-signatures-jwt',
+      },
+      {
+        id: 'cr-envelope',
+        title: 'Envelope Encryption (DEK + KEK/HSM)',
+        subtitle: 'Ramo 1 · Dados em Repouso (BYOK)',
+        column: 3,
+        role: 'storage',
+        vendorId: 'aws',
+        icon: 'lock',
+        techStack: 'AES-256-GCM (DEK) + Cloud KMS/HSM (KEK)',
+        whatItDoes:
+          'Cifra dados sensíveis localmente com DEK aleatória + Nonce único + AAD (`user_id`), e embrulha apenas os 32 bytes da DEK no HSM FIPS 140-3.',
+        samplePayload: `{ "alg":"A256GCM", "iv":"9f1a...", "dek_wrapped":"AQIC...", "tag":"4c90..." }`,
+        linkedConceptId: 'crypto-envelope-hsm-pqc',
+      },
+      {
+        id: 'cr-hmac',
+        title: 'Webhook Parceiro (HMAC-SHA256)',
+        subtitle: 'Ramo 2 · Integridade de Eventos',
+        column: 3,
+        role: 'consumer',
+        vendorId: 'github',
+        icon: 'webhook',
+        techStack: 'HMAC-SHA256 + timingSafeEqual',
+        whatItDoes:
+          'Notifica sistemas externos anexando assinatura HMAC sobre `timestamp + rawBody` verificada em tempo constante contra falsificação e replay.',
+        samplePayload: `X-Signature: t=1767115800,v1=HMAC_SHA256(secret, ts + "." + body)`,
+        linkedConceptId: 'crypto-hashing-hmac-kdf',
+      },
+    ],
+    edges: [
+      {
+        id: 'cre1',
+        from: 'cr-device',
+        to: 'cr-tls',
+        label: 'Handshake ECDHE + ML-KEM',
+        dataCarried: 'Chaves efémeras X25519/ML-KEM + assinatura Passkey P-256',
+        protocol: 'TLS 1.3 (1-RTT · ~25 ms)',
+        highlighted: true,
+      },
+      {
+        id: 'cre2',
+        from: 'cr-tls',
+        to: 'cr-jwt',
+        label: 'Payload HTTPS (AES-256-GCM)',
+        dataCarried: 'Pedido API + Access Token JWT assinado (ES256)',
+        protocol: 'AES-256-GCM + Auth Tag 128-bit',
+        highlighted: true,
+      },
+      {
+        id: 'cre3',
+        from: 'cr-jwt',
+        to: 'cr-envelope',
+        label: 'Escrita Cifrada c/ AAD',
+        dataCarried: 'Dados cifrados pela DEK local + DEK embrulhada pela KEK no HSM',
+        protocol: 'Envelope Encryption (DEK/KEK)',
+        branchBadge: 'Ramo 1 · Disco / BYOK',
+        highlighted: true,
+      },
+      {
+        id: 'cre4',
+        from: 'cr-jwt',
+        to: 'cr-hmac',
+        label: 'Evento Assinado HMAC',
+        dataCarried: 'Timestamp + Payload JSON + Digest HMAC-SHA256',
+        protocol: 'HTTPS + timingSafeEqual',
+        branchBadge: 'Ramo 2 · Webhooks',
+      },
+    ],
+  },
 ];
+

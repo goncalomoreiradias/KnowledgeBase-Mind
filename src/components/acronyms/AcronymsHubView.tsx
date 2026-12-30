@@ -18,8 +18,10 @@ import { TechnicalAnatomyVisualizer } from '../detail/TechnicalAnatomyVisualizer
 
 const CATEGORIES: (AcronymCategory | 'Todas')[] = [
   'Todas',
-  'Serviços Cloud (AWS/GCP/Azure)',
+  'Princípios & Leis de IT',
+  'Criptografia Aplicada',
   'Arquitetura & SA',
+  'Serviços Cloud (AWS/GCP/Azure)',
   'Cloud & Infra',
   'Redes & Protocolos',
   'Segurança & Identidade',
@@ -99,26 +101,34 @@ export const AcronymsHubView: React.FC<AcronymsHubViewProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
           <div>
             <div className="text-[10px] sm:text-[10.5px] font-mono uppercase tracking-[0.16em] text-[#8C8A82]">
-              Índice Técnico · {ACRONYMS.length} Entradas · Raio-X Visual Integrado
+              Índice Técnico · {ACRONYMS.length} Entradas · Princípios de IT, Criptografia &amp; Raio-X
             </div>
             <h1 className="font-editorial text-xl sm:text-[30px] font-normal text-[#111110] leading-tight mt-0.5">
-              Descodificador de Siglas &amp; Acrónimos
+              Siglas, Acrónimos &amp; Princípios de IT
             </h1>
             <p className="hidden sm:block text-xs text-[#63625C] mt-1">
-              Cada sigla explicada sem rodeios — clica em <strong>Raio-X Técnico</strong> para ver
-              passo a passo como o mecanismo acontece na prática (logs, payloads e perguntas de
-              reunião).
+              De <strong>SOLID, DRY, CAP/PACELC e Leis Universais</strong> a <strong>Criptografia (AES-GCM, ECC, PQC)</strong> e siglas de Cloud — clica em <strong>Raio-X Técnico</strong> para ver o mecanismo no fio.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenSaSubmap}
-            className="hidden sm:inline-flex group items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111110] hover:bg-[#262624] text-[#FAFAF8] text-xs font-medium transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
-          >
-            <span>Abrir Mapa: Kit Solution Architect</span>
-            <ArrowRight className="w-3.5 h-3.5 text-[#C9A86A] transition-transform duration-200 group-hover:translate-x-0.5" />
-          </button>
+          <div className="hidden sm:flex items-center gap-2 shrink-0 self-start lg:self-auto">
+            <button
+              type="button"
+              onClick={() => onOpenSubmap('cryptography-applied')}
+              className="group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#FBF8F1] hover:bg-[#F3EBD8] text-[#111110] border border-[#C9A86A]/45 text-xs font-medium transition-colors cursor-pointer"
+            >
+              <span>Mapa: Criptografia</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#9A6E24] transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onOpenSaSubmap}
+              className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111110] hover:bg-[#262624] text-[#FAFAF8] text-xs font-medium transition-colors cursor-pointer"
+            >
+              <span>Mapa: Kit Solution Architect</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C9A86A] transition-transform duration-200 group-hover:translate-x-0.5" />
+            </button>
+          </div>
         </div>
 
         {/* Search Input + Raio-X Deep Filter */}
@@ -129,7 +139,7 @@ export const AcronymsHubView: React.FC<AcronymsHubViewProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder='Procura qualquer sigla (ex: "CDC", "TLS", "JWT", "ODL", "GKE", "WORM", "RAG")...'
+              placeholder="Procura sigla ou princípio (ex: SOLID, ECC, TLS, Argon2id, CAP)..."
               className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#FAFAF8] border border-black/[0.1] focus:bg-white focus:border-[#111110]/40 text-sm text-[#111110] placeholder:text-[#9A9890] outline-none transition-all"
             />
             {query && (
@@ -159,7 +169,7 @@ export const AcronymsHubView: React.FC<AcronymsHubViewProps> = ({
         </div>
 
         {/* Category Filter Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible no-scrollbar pb-0.5">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
             return (
@@ -167,7 +177,7 @@ export const AcronymsHubView: React.FC<AcronymsHubViewProps> = ({
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-all shrink-0 cursor-pointer ${
+                className={`text-xs font-medium px-2.5 py-1.5 rounded-lg border transition-all shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#111110] text-[#FAFAF8] border-[#111110]'
                     : 'bg-white hover:bg-black/[0.03] text-[#63625C] hover:text-[#111110] border-black/[0.08]'
